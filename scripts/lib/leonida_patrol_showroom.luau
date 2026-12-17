@@ -68,7 +68,7 @@ return function(M: any)
         table.sort(others)
         local at = table.find(others, short(model)) or 1
         local step = C.SHOP_OTHER[math.min(at, #C.SHOP_OTHER)]
-        return { name = string.format("PATROL CAR %d", at + 2), price = step.price, xp = step.xp }
+        return { name = string.format("ПАТРУЛЬНАЯ МАШИНА %d", at + 2), price = step.price, xp = step.xp }
     end
     V.shop_offer = offer_of
 
@@ -113,11 +113,11 @@ return function(M: any)
     function V.shop_route()
         local d = door_of()
         if d == nil then
-            hint("PATROL CAR SHOP", "The shop has no place yet: F4, Leonida Patrol: Places, \"Put the patrol car shop here\".", 7)
+            hint("МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", "Магазин ещё не размещён: F4 → Leonida Patrol: места → «Разместить магазин патрульных машин здесь».", 7)
             return
         end
         V.set_route(d.x, d.y, d.z)
-        hint("PATROL CAR SHOP", "The way to the shop is on your map.", 5)
+        hint("МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", "Путь к магазину отмечен на карте.", 5)
     end
 
     -- every tick, on and off duty
@@ -131,7 +131,7 @@ return function(M: any)
                 V.shop_spot = p
                 vise.storage.set("shop_spot", p)
                 log(string.format("shop place: { x = %.2f, y = %.2f, z = %.2f, h = %.3f }", x, y :: number, z :: number, p.h))
-                hint("PATROL CAR SHOP", "The shop is here now. Cars look the way you look.", 5)
+                hint("МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", "Магазин теперь здесь. Машины выглядят так же, как вы.", 5)
                 if V.shop_blip ~= nil then
                     M.GameUI.remove_blip(V.shop_blip)
                     V.shop_blip = nil
@@ -156,7 +156,7 @@ return function(M: any)
         if not near or not M.on_duty() or V.show ~= nil or vehicle_of(me) ~= nil then
             drop_prompt()
         elseif V.shop_prompt == nil or not V.shop_prompt:exists() then
-            local pr, err = M.GameUI.prompt_at(d.x, d.y, d.z, "PATROL CAR SHOP", function()
+            local pr, err = M.GameUI.prompt_at(d.x, d.y, d.z, "МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", function()
                 V.want_showroom = true
             end)
             if pr == nil then
@@ -317,12 +317,12 @@ return function(M: any)
         if g ~= nil and g.veh == car then
             V.drop_ghost("car shop") -- the hidden driver that keeps the lights on
         elseif driver_of(car) ~= nil then
-            return nil, "Somebody sits in your patrol car."
+            return nil, "В вашей патрульной машине кто-то сидит."
         end
         for seat = 0, 2 do
             local ok, free = call(C.SEAT_FREE_NATIVE, "h,i32->b", car, seat)
             if ok and free ~= true then
-                return nil, "Somebody sits in your patrol car. Let them out first."
+                return nil, "В вашей патрульной машине кто-то сидит. Сначала выпустите его."
             end
         end
         local ok, fx, fy = call("ENTITY::GET_ENTITY_FORWARD_VECTOR", "h->v3", car)
@@ -368,7 +368,7 @@ return function(M: any)
         if s.phase == "own" then
             local own = s.own
             if own == nil or not valid(own.car) then
-                fail(s, "Your car is gone. Try the next one.", "own car vanished")
+                fail(s, "Ваша машина пропала. Попробуйте следующую.", "own car vanished")
             elseif s.wait >= 0.4 and s.car == nil then -- the car before needs a moment to be gone
                 s.car = own.car
                 V.shop_touched[own.car] = true
@@ -385,7 +385,7 @@ return function(M: any)
         if s.phase == "pool" then
             local kept = V.shop_pool[short(model)]
             if kept == nil or not valid(kept.car) then
-                fail(s, "The car is gone. Try the next one.", "kept car vanished")
+                fail(s, "Машина пропала. Попробуйте следующую.", "kept car vanished")
             elseif s.car == nil then
                 s.car = kept.car
                 put(kept.car, s.spot.x, s.spot.y, s.spot.z + 0.3, s.spot.h)
@@ -404,7 +404,7 @@ return function(M: any)
         end
         if s.phase == "load" then
             if s.wait > C.SHOP_LOAD_S then
-                fail(s, "The car did not arrive. Try the next one.", "model " .. model .. " did not load")
+                fail(s, "Машина не приехала. Попробуйте следующую.", "model " .. model .. " did not load")
                 return
             end
             local ok_l, loaded = call("STREAMING::HAS_MODEL_LOADED", "u64->b", model)
@@ -415,7 +415,7 @@ return function(M: any)
             for _, veh in nearby_vehicles(me) do
                 s.known[veh] = true
                 if near_spot(s, veh, C.SHOP_CLEAR_M) and not V.shop_stuck[veh] and V.shop_gone[veh] == nil and not is_pooled(veh) and not (s.own ~= nil and s.own.car == veh) then
-                    fail(s, "A car is parked in the way. Move it and come back.", "spot blocked")
+                    fail(s, "Машина мешает на месте. Уберите её и вернитесь.", "spot blocked")
                     return
                 end
             end
@@ -425,13 +425,13 @@ return function(M: any)
                 return -- the queue is busy: again next tick
             end
             if not ok or taken ~= 1 then
-                fail(s, "The car did not arrive. Try the next one.", "create said " .. tostring(taken))
+                fail(s, "Машина не приехала. Попробуйте следующую.", "create said " .. tostring(taken))
                 return
             end
             s.phase, s.wait = "find", 0.0
         elseif s.phase == "find" then
             if s.wait > C.SHOP_LOAD_S then
-                fail(s, "The car did not arrive. Try the next one.", "created, but not found near the spot")
+                fail(s, "Машина не приехала. Попробуйте следующую.", "created, but not found near the spot")
                 return
             end
             for _, veh in nearby_vehicles(me) do
@@ -445,7 +445,7 @@ return function(M: any)
                 end
             end
         elseif not valid(s.car) then
-            fail(s, "The car is gone. Try the next one.", "car vanished in phase " .. s.phase)
+            fail(s, "Машина пропала. Попробуйте следующую.", "car vanished in phase " .. s.phase)
         elseif s.phase == "settle" then
             if s.wait < 0.7 then
                 return -- its parts need a moment, and it drops onto its wheels
@@ -587,7 +587,7 @@ return function(M: any)
         end
         call("PED::SET_PED_INTO_VEHICLE", "h,h,i32->", me, car, -1)
         V.start_car = { car = car, t = 1.0 } -- the seat change shows a moment later
-        hint("PATROL CAR SHOP", string.format("Your patrol car is ready. $%d left.", V.pay), 6)
+        hint("МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", string.format("Ваша патрульная машина готова. Осталось $%d.", V.pay), 6)
     end
 
     local function open(me: string)
@@ -595,7 +595,7 @@ return function(M: any)
             return
         end
         if vehicle_of(me) ~= nil then
-            hint("PATROL CAR SHOP", "Get out of the car first.", 4)
+            hint("МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", "Сначала выйдите из машины.", 4)
             return
         end
         local spot = spot_of()
@@ -614,7 +614,7 @@ return function(M: any)
         end
         local own, why = find_own(spot)
         if why ~= nil then
-            hint("PATROL CAR SHOP", why, 5)
+            hint("МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", why, 5)
             return
         end
         local models: { string } = {}
@@ -626,7 +626,7 @@ return function(M: any)
             return if pa ~= pb then pa < pb else a < b
         end)
         if #models == 0 then
-            hint("PATROL CAR SHOP", "No patrol car model known yet: drive near a police car once.", 6)
+            hint("МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", "Модель патрульной машины пока неизвестна: проедьте один раз рядом с полицейской машиной.", 6)
             return
         end
         local s: any = { me = me, cam = nil, models = models, idx = 1, car = nil, t = 0, spot = spot, own = own,
@@ -637,7 +637,7 @@ return function(M: any)
             end
         end
         if not aim(s) then
-            hint("PATROL CAR SHOP", "The camera could not be created.", 5)
+            hint("МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", "Не удалось создать камеру.", 5)
             return
         end
         V.show_back = nil
@@ -662,11 +662,11 @@ return function(M: any)
         local offer = offer_of(model)
         local name = offer.name
         if M.xp() < offer.xp then
-            s.note = string.format("You need the rank %s.", rank_name(offer.xp))
+            s.note = string.format("Нужно звание %s.", rank_name(offer.xp))
             return
         end
         if V.pay < offer.price then
-            s.note = string.format("Not enough duty pay: $%d missing.", offer.price - V.pay)
+            s.note = string.format("Не хватает жалованья: $%d.", offer.price - V.pay)
             return
         end
         if not V.charge(offer.price, name) then
@@ -703,7 +703,7 @@ return function(M: any)
         if loading then
             load_step(me, dt, s)
         elseif s.phase == "ready" and (not valid(s.car) or driver_of(s.car) ~= nil) then
-            fail(s, "The car is gone. Try the next one.", "car vanished or driven off")
+            fail(s, "Машина пропала. Попробуйте следующую.", "car vanished or driven off")
             return
         end
         if s.t < C.SHOW_INPUT_DELAY_S then
@@ -754,7 +754,7 @@ return function(M: any)
         if not ok then
             log("showroom: error, closing: " .. tostring(err))
             V.close_showroom(false)
-            hint("PATROL CAR SHOP", "The shop closed after an error.", 4)
+            hint("МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", "Магазин закрылся из-за ошибки.", 4)
         end
     end
 
@@ -776,7 +776,7 @@ return function(M: any)
         local cx = Draw.width() / 2
         local top = Draw.height() - 330
         V.draw_shade("mid", cx - 520, 1040, top - 40, top + 250, 0.7)
-        local kicker = string.format("PATROL CAR SHOP  ·  %d / %d", s.idx, #s.models)
+        local kicker = string.format("МАГАЗИН ПАТРУЛЬНЫХ МАШИН  ·  %d / %d", s.idx, #s.models)
         local kw = V.draw_chip(kicker, 0, 0, 13, C.HUD_CHIP_BLUE, false, true)
         V.draw_chip(kicker, cx - kw / 2, top, 13, C.HUD_CHIP_BLUE, false)
         UI.text(offer.name, cx, top + 54, { size = Draw.cap_size(34, "condensed"),
@@ -787,14 +787,14 @@ return function(M: any)
         UI.text(price .. "     ·     " .. rank, cx, top + 112, { size = csize, face = "condensed", capline = true,
             tracking = 1.4, align = "center", color = if locked then C.HUD_RED else C.HUD_SOFT })
         local owned = V.owned_models[model] == true
-        local state = if s.own ~= nil and s.own.model == model then "YOUR CAR" elseif owned then "YOURS" elseif locked then "LOCKED" else string.format("YOU HAVE $%d", V.pay)
+        local state = if s.own ~= nil and s.own.model == model then "ВАША МАШИНА" elseif owned then "YOURS" elseif locked then "LOCKED" else string.format("У ВАС $%d", V.pay)
         UI.text(state, cx, top + 146, { size = csize, face = "condensed", capline = true, tracking = 1.4,
             align = "center", color = if locked and not owned then C.HUD_RED else { 120, 220, 150, 1 } })
         local psize = Draw.cap_size(15, "plain")
-        local keys = if s.phase == "failed" then "LB / RB  next car      B  leave"
-            elseif s.phase ~= "ready" then "The car is on its way...      B  leave"
-            elseif owned then "LB / RB  next car      A  customize      X  take it      B  leave"
-            else "LB / RB  next car      A  buy      B  leave"
+        local keys = if s.phase == "failed" then "LB / RB — следующая машина      B — выйти"
+            elseif s.phase ~= "ready" then "Машина в пути...      B — выйти"
+            elseif owned then "LB / RB — следующая      A — тюнинг      X — забрать      B — выйти"
+            else "LB / RB — следующая      A — купить      B — выйти"
         if s.note ~= nil then
             UI.text(s.note, cx, top + 232, { size = psize, capline = true, align = "center", color = { 255, 190, 120, 1 } })
         end
@@ -822,6 +822,6 @@ return function(M: any)
         vise.ui.draw_rect(x0, y0, 520, 110, 0.03, 0.04, 0.055, 0.82, 10)
         vise.ui.draw_text(x0 + 20, y0 + 14, string.format("%s   ·   $%d   ·   rank %s", offer.name, offer.price,
             rank_name(offer.xp)), 0.95, 0.957, 0.969, 1)
-        vise.ui.draw_text(x0 + 20, y0 + 70, "LB / RB next car   ·   A buy / customize   ·   X take yours   ·   B leave", 0.79, 0.81, 0.83, 1)
+        vise.ui.draw_text(x0 + 20, y0 + 70, "LB / RB — следующая   ·   A — купить/тюнинг   ·   X — забрать свою   ·   B — выйти", 0.79, 0.81, 0.83, 1)
     end
 end

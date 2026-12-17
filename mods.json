@@ -1,10 +1,10 @@
 {
   "schema": "vise.mod_package.v1",
   "id": "leonida-patrol",
-  "name": "Leonida Patrol",
-  "version": "1.1.2",
-  "author": "Leonida Patrol contributors",
-  "description": "Play as a police officer: go on duty at your station, take dispatch calls read out over the radio, pull drivers over, check papers, chase suspects and arrest them.",
+  "name": "Leonida Patrol (RU)",
+  "version": "1.2.0",
+  "author": "Leonida Patrol contributors; Russian fork by LaciaMemeFrame",
+  "description": "Играйте за полицейского: заступайте на смену, принимайте вызовы по рации, останавливайте водителей, проверяйте документы, преследуйте и задерживайте подозреваемых. Русская локализация и озвучка, быстрая смена по F3.",
   "type": "luau",
   "target_build": "1.0.2.1",
   "vise_abi": "1.1",
@@ -53,15 +53,16 @@
     "ui_kit"
   ],
   "hotkeys": {
-    "Alt+P": "Go on / off duty",
-    "Alt+Y": "Accept dispatch call",
-    "Alt+R": "Pull over",
-    "Alt+X": "End callout",
-    "Alt+T": "Call prisoner transport (RB + D-pad Right)",
-    "Alt+H": "Toggle HUD",
-    "Q": "Light bar on / off (RB + D-pad Up)",
-    "Shift+Q": "Next light pattern (tap)",
-    "G": "Siren (the game's own key; RB + D-pad Down)",
-    "Alt+B": "Request backup"
+    "F3": "Быстрая смена с любой точки (вкл/выкл)",
+    "Alt+P": "Заступить на смену / сдать смену",
+    "Alt+Y": "Принять вызов диспетчера",
+    "Alt+R": "Остановить машину",
+    "Alt+X": "Завершить вызов",
+    "Alt+T": "Вызвать транспорт для задержанного (RB + D-pad вправо)",
+    "Alt+H": "Показать/скрыть HUD",
+    "Q": "Мигалка вкл/выкл (RB + D-pad вверх)",
+    "Shift+Q": "Следующий режим мигалки",
+    "G": "Сирена (штатная клавиша; RB + D-pad вниз)",
+    "Alt+B": "Запросить подкрепление"
   }
 }

@@ -119,9 +119,9 @@ return function(M: any)
     -- random events
     -- ---------------------------------------------------------------------------
     C.EVENTS = {
-        { id = "redlight", text = "A car is running red lights ahead.", speed = 14.0, xp = 30 },
-        { id = "speed", text = "A car is speeding.", speed = 24.0, xp = 35 },
-        { id = "reckless", text = "A car is driving carelessly.", speed = 18.0, xp = 40 },
+        { id = "redlight", text = "Впереди машина едет на красный свет.", speed = 14.0, xp = 30 },
+        { id = "speed", text = "Автомобиль превышает скорость.", speed = 24.0, xp = 35 },
+        { id = "reckless", text = "Автомобиль едет неосторожно.", speed = 18.0, xp = 40 },
     }
     V.event = nil :: any
     V.ev_timer = 30.0
@@ -183,7 +183,7 @@ return function(M: any)
         V.event = { def = def, car = c.h, drv = c.drv, t = 0.0, blip = follow_blip(c.h, C.COLOR_YELLOW), re = 6.0 }
         V.plate_of(c.h)
         log(string.format("event: %s started, car %.0f m away", def.id, c.d))
-        hint("TRAFFIC EVENT", def.text .. " Pull it over.", 7)
+        hint("ДТП", def.text .. " Остановите его.", 7)
     end
 
     function V.update_events(me: string, dt: number)
@@ -215,7 +215,7 @@ return function(M: any)
                 -- the officer pulled it over: the stop is justified, the offence is on the record
                 st.record.event_kind = e.def.id
                 M.add_xp(e.def.xp, "witnessed " .. e.def.id .. ", car stopped")
-                hint("JUSTIFIED STOP", "You saw it yourself. +" .. tostring(e.def.xp) .. " XP", 5)
+                hint("ОБОСНОВАННАЯ СТОП", "Вы видели это сами. +" .. tostring(e.def.xp) .. " XP", 5)
                 remove_blip(e.blip)
                 log("event: " .. e.def.id .. " car stopped by the player")
                 V.event = nil

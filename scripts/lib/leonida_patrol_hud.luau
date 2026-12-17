@@ -28,8 +28,8 @@ return function(M: any)
     C.HUD_CHIP_RED = { 198, 40, 40, 1 }
     C.PAD_ICON = {
         LB = "btn_lb", RB = "btn_rb", L3 = "btn_l3", X = "btn_x", A = "btn_a", B = "btn_b",
-        ["D-pad Left"] = "btn_dpad_left", ["D-pad Right"] = "btn_dpad_right",
-        ["D-pad Up"] = "btn_dpad_up", ["D-pad Down"] = "btn_dpad_down",
+        ["D-pad влево"] = "btn_dpad_left", ["D-pad вправо"] = "btn_dpad_right",
+        ["D-pad вверх"] = "btn_dpad_up", ["D-pad вниз"] = "btn_dpad_down",
     }
 
     -- A filled label ("ON DUTY", "PURSUIT", "DISPATCH"): the state is in the word,
@@ -260,10 +260,10 @@ return function(M: any)
         if show and not compact then
             local parts = {}
             if h.partner ~= nil then
-                table.insert(parts, "PARTNER " .. h.partner)
+                table.insert(parts, "НАПАРНИК " .. h.partner)
             end
             if h.prisoners > 0 then
-                table.insert(parts, h.prisoners .. " IN CUSTODY")
+                table.insert(parts, h.prisoners .. " ПОД СТРАЖЕЙ")
             end
             if #parts > 0 then
                 info = table.concat(parts, "  ·  ")
@@ -298,7 +298,7 @@ return function(M: any)
         -- head: rank and area, or the alert
         local sx = ix - 4
         sx += V.put_star(sx, y0 + 10, 24)
-        local area = h.area or "LEONIDA"
+        local area = h.area or "ЛЕОНИДА"
         V.put(h.alert_text or string.upper(h.rank), if sx < ix then ix else sx, y0 + 14, 16, "condensed", nil, nil, 220)
         V.put(area, rx, y0 + 14, 16, "condensed", nil, "right", 160)
         local y = y0 + 44
@@ -307,7 +307,7 @@ return function(M: any)
             y += 20
             -- the distance stands beside the headline; a long headline gets the whole line, the distance goes below it
             local room, line_room = W - 36, W - 36
-            local head = h.head or "ON PATROL"
+            local head = h.head or "НА ПАТРУЛЕ"
             local dw = if h.dist ~= nil then Draw.measure(h.dist, V.cap(20, "condensed"), "condensed", 0.5) + 16 else 0
             local hw = Draw.measure(head, V.cap(25, "condensed"), "condensed", 0.5)
             local n = if hw <= room - dw then 25 elseif hw * 0.84 <= room - dw then 21 else 20
@@ -356,17 +356,17 @@ return function(M: any)
                     if value ~= nil then col else C.UI_DIM, "center")
                 V.put(label, cx, y + 33 + 13, 11, "condensed", C.UI_DIM, "center")
             end
-            cell(1, if tg ~= nil then tg.kmh else nil, "AHEAD", { 255, 255, 255, 1 })
-            cell(2, if R.fast > 0 then R.fast else nil, "FASTEST", if R.fast > C.RADAR_FAST_KMH then C.UI_HOT else { 255, 255, 255, 1 })
-            cell(3, R.own, "YOU", C.UI_DIM)
+            cell(1, if tg ~= nil then tg.kmh else nil, "ВПЕРЕДИ", { 255, 255, 255, 1 })
+            cell(2, if R.fast > 0 then R.fast else nil, "МАКС.", if R.fast > C.RADAR_FAST_KMH then C.UI_HOT else { 255, 255, 255, 1 })
+            cell(3, R.own, "ВЫ", C.UI_DIM)
             y += 33 + 13 + 11 + 16
             local foot_r = if xp_row then 0 else 8
             Draw.rect(x, y, W, 38 - foot_r, C.UI_STRIP)
             if foot_r > 0 then
                 Draw.round_rect(x, y + 14, W, 24, 8, C.UI_STRIP)
             end
-            V.put(if tg ~= nil then "TAG " .. tg.plate else "NO CAR AHEAD", ix, y + 12, 14, "condensed", if tg ~= nil then nil else C.UI_DIM)
-            V.put(if tg ~= nil then V.fmt_dist(tg.d) .. "  ·  MPH" else "MPH", rx, y + 12, 14, "condensed", C.UI_SOFT, "right")
+            V.put(if tg ~= nil then "НОМЕР " .. tg.plate else "ВПЕРЕДИ НЕТ МАШИНЫ", ix, y + 12, 14, "condensed", if tg ~= nil then nil else C.UI_DIM)
+            V.put(if tg ~= nil then V.fmt_dist(tg.d) .. "  ·  МИЛЬ/Ч" else "МИЛЬ/Ч", rx, y + 12, 14, "condensed", C.UI_SOFT, "right")
             y += 38
         end
 
@@ -376,7 +376,7 @@ return function(M: any)
             Draw.rect(x, y, W * frac, 3, { 255, 255, 255, 1 })
             V.put(if h.next_xp ~= nil then string.format("%d / %d XP", h.xp, h.next_xp) else string.format("%d XP", h.xp),
                 ix, y + 14, 14, "condensed")
-            V.put(V.money(h.pay or 0) .. "  ·  REP " .. tostring(h.rep or 50), rx, y + 14, 14, "condensed", C.UI_SOFT, "right")
+            V.put(V.money(h.pay or 0) .. "  ·  РЕП " .. tostring(h.rep or 50), rx, y + 14, 14, "condensed", C.UI_SOFT, "right")
         end
     end
 

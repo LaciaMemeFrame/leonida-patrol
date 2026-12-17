@@ -225,12 +225,12 @@ return function(M: any)
     local function start_test(me: string)
         local cop = nearest_officer(me)
         if cop == nil then
-            hint("EXPERIMENT", "No officer on foot within 25 m.", 4)
+            hint("EXPERIMENT", "В радиусе 25 м нет пеших офицеров.", 4)
             log("group: no officer on foot within " .. tostring(C.GROUP_PICK_M) .. " m")
         elseif V.group_start(me, cop, nil) then
-            hint("EXPERIMENT", "Officer added to your group. Walk, drive, get into a fight. Press the button again to release.", 7)
+            hint("EXPERIMENT", "Офицер добавлен в вашу группу. Гуляйте, ездите, вступайте в драку. Нажмите кнопку еще раз, чтобы отпустить.", 7)
         else
-            hint("EXPERIMENT", "That did not work. See vise.log.", 6)
+            hint("EXPERIMENT", "Не сработало. См. vise.log.", 6)
         end
     end
 
@@ -252,7 +252,7 @@ return function(M: any)
                 log("group: the game confirms the officer is in the group")
             else
                 V.group_release("the game did not take them into the group")
-                test_hint(g, "The game did not take the officer into your group.")
+                test_hint(g, "Игра не взяла офицера в вашу группу.")
                 return
             end
         end
@@ -270,7 +270,7 @@ return function(M: any)
                 log(string.format("group: BAD: the officer sits at the wheel %.1f s after the player did", g.wheel_t))
                 C.GROUP_FIXED_SEAT = true
                 V.group_release("wheel")
-                test_hint(g, "The officer took the wheel. Test stopped. The next try uses a fixed passenger seat.")
+                test_hint(g, "Офицер сел за руль. Тест остановлен. В следующей попытке используется фиксированное пассажирское сиденье.")
                 return
             elseif g.wheel_t > 10 then
                 g.wheel_car = nil
@@ -332,7 +332,7 @@ return function(M: any)
             log("group: BAD: the officer attacks the player")
             call("TASK::CLEAR_PED_TASKS_IMMEDIATELY", "h,b,b->", ped, false, false)
             V.group_release("attack")
-            test_hint(g, "The officer attacked you. Test stopped.")
+            test_hint(g, "Офицер напал на вас. Тест остановлен.")
             return
         end
         local foes: { string } = {}
@@ -365,10 +365,10 @@ return function(M: any)
         if V.group_want then
             V.group_want = false
             if V.partner ~= nil then
-                hint("EXPERIMENT", "You have a partner already. Dismiss them first.", 4)
+                hint("EXPERIMENT", "У вас уже есть напарник. Сначала отпустите его.", 4)
             elseif V.group_test ~= nil then
                 V.group_release("button")
-                hint("EXPERIMENT", "Officer released from your group.", 4)
+                hint("EXPERIMENT", "Офицер освобожден из вашей группы.", 4)
             else
                 start_test(me)
             end
@@ -388,12 +388,12 @@ return function(M: any)
             V.group_release("a native failed")
         elseif not valid(g.ped) or is_dead(g.ped) then
             V.group_release("dead")
-            test_hint(g, "The officer is down or gone.")
+            test_hint(g, "Офицер ранен или пропал.")
         elseif me ~= g.leader then
             V.group_release("the player character changed")
         elseif dist_between(me, g.ped) > C.GROUP_LOST_M then
             V.group_release("lost")
-            test_hint(g, "The officer did not keep up.")
+            test_hint(g, "Офицер не угнался.")
         else
             watch(g, me)
         end

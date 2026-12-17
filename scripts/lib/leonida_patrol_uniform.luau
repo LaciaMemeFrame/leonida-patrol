@@ -232,7 +232,7 @@ return function(M: any)
         if not V.uniform_off then -- keeps looking every 15 s while on duty (no try cap since 2026-12-11)
             V.uniform_retry = C.UNIFORM_RETRY_S
             if V.uniform_tries == 1 then
-                hint("UNIFORM", "No officer on foot nearby to take the uniform from. It goes on as soon as one is within 50 m.", 6)
+                hint("UNIFORM", "Рядом нет пешего офицера, с которого можно взять форму. Она наденется, как только офицер окажется в пределах 50 м.", 6)
             end
         else
             V.uniform_retry = -1
@@ -262,7 +262,7 @@ return function(M: any)
         V.uniform_worn = false
         V.own_coll = nil
         V.store_outfit_state()
-        hint("UNIFORM", "Could not put your own clothes back on. Change at a wardrobe or clothes store.", 6)
+        hint("UNIFORM", "Не мог снова надеть свою одежду. Переоденьтесь в гардеробе или магазине одежды.", 6)
     end
 
     -- every tick: finishes a load, retries finding an officer while on duty
@@ -281,7 +281,7 @@ return function(M: any)
             V.outfit_release(V.custom_coll)
             V.custom_coll = nil
             V.store_outfit_state()
-            hint("UNIFORM", "Saved uniform look removed. The next uniform is copied from an officer again.", 5)
+            hint("UNIFORM", "Сохранённый образ формы удалён. Следующая форма снова будет скопирована с офицера.", 5)
         end
         if V.save_look_want and V.dress == nil then
             V.save_look_want = false
@@ -291,7 +291,7 @@ return function(M: any)
                 V.custom_coll = coll
                 V.store_outfit_state()
                 log("uniform: own look saved as the uniform (collection " .. tostring(coll) .. ")")
-                hint("UNIFORM", "Look saved. On duty you now get exactly this look (until the game restarts).", 5)
+                hint("UNIFORM", "Образ сохранён. На смене вы теперь выглядите именно так (до перезапуска игры).", 5)
             end
         end
         local d = V.dress
@@ -323,7 +323,7 @@ return function(M: any)
                         vise.storage.set("uniform_saved_" .. d.look.sex, true)
                     end
                 end
-                hint("UNIFORM", "Uniform on.", 3)
+                hint("UNIFORM", "Форма надета.", 3)
             else
                 V.uniform_worn = false
                 V.outfit_release(V.own_coll) -- only after the ped is dressed
@@ -345,7 +345,7 @@ return function(M: any)
         else
             V.uniform_worn = false
             V.own_coll = nil
-            hint("UNIFORM", "Could not put your own clothes back on. Change at a wardrobe or clothes store.", 6)
+            hint("UNIFORM", "Не мог снова надеть свою одежду. Переоденьтесь в гардеробе или магазине одежды.", 6)
         end
         V.store_outfit_state()
     end

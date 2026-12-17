@@ -197,7 +197,7 @@ return function(M: any)
                 -- the last part had its full time too
                 V.modtest_run(me, "restore") -- also ends the auto run
                 log("modtest: auto run finished (nothing stopped it)")
-                hint("MOD TEST", if t.chunk == 1 then "Finished, every part is back. The next run checks the whole car in groups." else "Finished, every part is back.", 8)
+                hint("ТЕСТ МОД", if t.chunk == 1 then "Готово, все детали вернулись. При следующем запуске проверяется вся машина по группам." else "Готово, все детали вернулись.", 8)
                 V.modtest_focus = nil
                 return
             end
@@ -247,25 +247,25 @@ return function(M: any)
     -- Police parts by slot (the item in a slot may differ per model). Montagne, seen by the user in game 2026-12-12.
     -- The compare list is ordered differently on every run: go by the slot, never by the part number.
     C.POLICE_PARTS = {
-        { name = "roof light bar", slot = 0x3B15E7E2 },
-        { name = "inside lights", slot = 0x216993EA },
-        { name = "push bar", slot = 0x7057084C },
+        { name = "мигалка на крыше", slot = 0x3B15E7E2 },
+        { name = "внутренние огни", slot = 0x216993EA },
+        { name = "кенгурятник", slot = 0x7057084C },
         { name = "prisoner cage", slot = 0xD628C6AD },
-        { name = "police livery", slot = 0x805D8F10 },
-        { name = "livery, second part", slot = 0x8AC08784 },
-        { name = "paint (off = black)", slot = 0xFDB508CB },
+        { name = "полицейская ливрея", slot = 0x805D8F10 },
+        { name = "ливрея, вторая часть", slot = 0x8AC08784 },
+        { name = "покраска (выкл. = чёрный)", slot = 0xFDB508CB },
     }
     V.parts_off = {} :: { [string]: { [number]: { number } } } -- car -> slot -> items taken off
 
     function V.part_toggle(me: string, at: number)
         local part = C.POLICE_PARTS[at]
         if V.modtest_auto ~= nil or V.modcmp ~= nil or V.modscan_off then
-            hint("POLICE PARTS", if V.modscan_off then "Switched off after an error (see log)." else "Stop the running test first.", 4)
+            hint("ЧАСТИ ПОЛИЦИИ", if V.modscan_off then "Отключено после ошибки (см. лог)." else "Сначала остановите текущий тест.", 4)
             return
         end
         local car = target_vehicle(me)
         if car == nil then
-            hint("POLICE PARTS", "No car within 15 m.", 4)
+            hint("ЧАСТИ ПОЛИЦИИ", "Ни одной машины в радиусе 15 метров.", 4)
             return
         end
         local off = V.parts_off[car]
@@ -286,7 +286,7 @@ return function(M: any)
         end
         if #items == 0 then
             log(string.format("part: %s: slot %08X is empty on this car", part.name, part.slot))
-            hint("POLICE PARTS", "This car does not have part " .. part.name .. ".", 5)
+            hint("ЧАСТИ ПОЛИЦИИ", "У этой машины нет запчастей " .. part.name .. ".", 5)
             return
         end
         for _, item in items do
@@ -303,14 +303,14 @@ return function(M: any)
             end
         end
         off[part.slot] = if back then nil else items
-        hint("POLICE PARTS", "Part " .. part.name .. (if back then " is back ON." else " is OFF."), 6)
+        hint("ЧАСТИ ПОЛИЦИИ", "Часть " .. part.name .. (if back then " снова ВКЛ." else " ВЫКЛ."), 6)
     end
 
     V.installed_mods = installed -- the car shop reads cars with it
 
     local function modcmp_start(me: string)
         if vehicle_of(me) ~= nil then
-            hint("POLICE PARTS", "Get out and stand next to the patrol car.", 5)
+            hint("ЧАСТИ ПОЛИЦИИ", "Выйдите и встаньте рядом с патрульной машиной.", 5)
             return
         end
         if V.modtest ~= nil then
@@ -320,14 +320,14 @@ return function(M: any)
         local car = target_vehicle(me)
         local x, y, z = M.pos(me)
         if car == nil or x == nil or not V.is_police_car(car) then
-            hint("POLICE PARTS", "No patrol car next to you (the nearest car must be the patrol car).", 5)
+            hint("ЧАСТИ ПОЛИЦИИ", "Рядом с вами нет патрульной машины (ближайшая машина должна быть патрульной).", 5)
             return
         end
         local okm, model = call("ENTITY::GET_ENTITY_MODEL", "h->u64", car)
         local cx, cy = M.pos(car)
         local items = installed(car, "patrol car")
         if not okm or type(model) ~= "string" or cx == nil or items == nil then
-            hint("POLICE PARTS", "Could not read the patrol car.", 5)
+            hint("ЧАСТИ ПОЛИЦИИ", "Не смог прочитать патрульную машину.", 5)
             return
         end
         -- the normal car appears on the side away from the patrol car
@@ -341,7 +341,7 @@ return function(M: any)
         V.modcmp = { car = car, model = model, items = items, known = known, phase = "load", t = 0.0,
             x = x + dx / len * 7, y = y + dy / len * 7, z = z + 0.5 }
         log(string.format("modcmp: patrol car model %s: %d parts; spawning the same car without police look", model, #items))
-        hint("POLICE PARTS", "Reading the patrol car. A normal car of the same model appears behind you.", 6)
+        hint("ЧАСТИ ПОЛИЦИИ", "Читаю патрульную машину. Позади вас появляется обычная машина той же модели.", 6)
     end
 
     local function modcmp_done(c: any)
@@ -354,7 +354,7 @@ return function(M: any)
         call("ENTITY::SET_VEHICLE_AS_NO_LONGER_NEEDED", "buf->", M.handle_buf(twin))
         modcmp_done(c)
         if other == nil or #other == 0 then
-            hint("POLICE PARTS", "Could not read the normal car.", 5)
+            hint("ЧАСТИ ПОЛИЦИИ", "Не смог прочитать нормальную машину.", 5)
             return
         end
         local has_item: { [number]: boolean }, has_slot: { [number]: number } = {}, {}
@@ -389,12 +389,12 @@ return function(M: any)
         end
         log(string.format("modcmp: normal car %d parts; %d parts only on the patrol car to test", #other, #cand))
         if #cand == 0 then
-            hint("POLICE PARTS", "Both cars have the same parts (see log).", 8)
+            hint("ЧАСТИ ПОЛИЦИИ", "Обе машины имеют одинаковые детали (см. журнал).", 8)
             return
         end
         V.modtest = { veh = c.car, cand = cand, idx = 1, removed = {}, chunk = 1 }
         V.modtest_auto = 3.0
-        hint("POLICE PARTS", string.format("%d parts only the patrol car has. They come off one by one now: watch the patrol car.", #cand), 5)
+        hint("ЧАСТИ ПОЛИЦИИ", string.format("%dдетали есть только у патрульной машины. Теперь они отрываются один за другим: следите за патрульной машиной.", #cand), 5)
     end
 
     function V.modcmp_tick(me: string, dt: number)
@@ -429,7 +429,7 @@ return function(M: any)
         end
         if c.t > 8 then
             log("modcmp: no normal car (phase " .. c.phase .. ")")
-            hint("POLICE PARTS", "The normal car did not appear. Try again with more room behind you.", 6)
+            hint("ЧАСТИ ПОЛИЦИИ", "Обычная машина не появилась. Попробуйте ещё раз, оставив больше места позади.", 6)
             modcmp_done(c)
         end
     end
@@ -439,7 +439,7 @@ return function(M: any)
             if V.modtest_auto ~= nil then
                 what = "auto" -- a second click stops the walk
             elseif V.modcmp ~= nil or V.modscan_off then
-                hint("POLICE PARTS", if V.modscan_off then "Switched off after an error (see log)." else "Already running.", 4)
+                hint("ЧАСТИ ПОЛИЦИИ", if V.modscan_off then "Отключено после ошибки (см. лог)." else "Уже выполняется.", 4)
                 return
             else
                 modcmp_start(me)
@@ -459,7 +459,7 @@ return function(M: any)
                         table.insert(focus, r[1])
                         log(string.format("modtest: focus group: slot %08X item %08X", r[1], r[2]))
                     end
-                    hint("MOD TEST", "Stopped in a group of " .. tostring(#t.removed) .. ". Put the parts back, then run auto again: it goes through that group one by one.", 8)
+                    hint("ТЕСТ МОД", "Остановился в группе " .. tostring(#t.removed) .. ". Поместите детали обратно, затем снова запустите auto: он проходит через эту группу одну за другой.", 8)
                 else
                     if last ~= nil and t ~= nil then
                         local okm, model = call("ENTITY::GET_ENTITY_MODEL", "h->u32", t.veh)
@@ -467,7 +467,7 @@ return function(M: any)
                         log(string.format("modtest: FOUND candidate: model %s slot %08X item %08X (part before it: slot %08X)",
                             if okm then string.format("%08X", model) else "?", last[1], last[2], if prev then prev[1] else 0))
                     end
-                    hint("MOD TEST", "Stopped. The current part stays off (see log). Use 'put the parts back' when done.", 6)
+                    hint("ТЕСТ МОД", "Остановлено. Текущая деталь остаётся снятой (см. лог). По завершении нажмите «вернуть детали».", 6)
                 end
             else
                 if V.modtest ~= nil then
@@ -476,25 +476,25 @@ return function(M: any)
                 end
                 V.modtest_auto = 0.1
                 log("modtest: auto run started")
-                hint("MOD TEST", "Running: a part comes off every few seconds. Click again the moment the roof bar is gone.", 6)
+                hint("ТЕСТ МОД", "Ходовая: деталь отрывается каждые несколько секунд. Нажмите еще раз, когда перекладина на крыше исчезнет.", 6)
             end
             return
         end
         if V.modscan_off then
-            hint("MOD TEST", "Switched off after an error (see log).", 4)
+            hint("ТЕСТ МОД", "Отключено после ошибки (см. лог).", 4)
             return
         end
         -- a run stays with its car, even when another one is closer now
         local veh = if V.modtest ~= nil and valid(V.modtest.veh) then V.modtest.veh else target_vehicle(me)
         if veh == nil then
-            hint("MOD TEST", "No vehicle: sit in a car or stand within 15 m.", 4)
+            hint("ТЕСТ МОД", "Нет машины: сядьте в автомобиль или встаньте в пределах 15 м.", 4)
             return
         end
         local t = V.modtest
         if what == "restore" then
             V.modtest_auto = nil
             if t == nil or #t.removed == 0 then
-                hint("MOD TEST", "Nothing was removed.", 3)
+                hint("ТЕСТ МОД", "Ничего не было удалено.", 3)
                 return
             end
             for _, r in t.removed do
@@ -506,13 +506,13 @@ return function(M: any)
             end
             t.removed = {}
             t.idx = 1
-            hint("MOD TEST", "Parts put back.", 4)
+            hint("ТЕСТ МОД", "Детали возвращены на место.", 4)
             return
         end
         if t == nil or t.veh ~= veh then
             local items = read_hashes("test items", "VEHICLE::_GET_MOD_ITEMS_ON_VEHICLE", "h,buf->", veh)
             if items == nil then
-                hint("MOD TEST", "Could not read the car's parts.", 4)
+                hint("ТЕСТ МОД", "Не смог прочитать детали автомобиля.", 4)
                 return
             end
             local skip: { [number]: boolean } = {}
@@ -548,7 +548,7 @@ return function(M: any)
         t.removed = {}
         local c = t.cand[t.idx]
         if c == nil then
-            hint("MOD TEST", "That was the last part; everything is back. Press restore to start again.", 5)
+            hint("ТЕСТ МОД", "Это была последняя деталь; всё возвращено. Нажмите «Восстановить», чтобы начать заново.", 5)
             return
         end
         local first = t.idx
@@ -561,7 +561,7 @@ return function(M: any)
             if not ok then
                 V.modscan_off = true
                 log("modtest: remove failed: " .. tostring(err))
-                hint("MOD TEST", "Remove failed, test off (see log).", 5)
+                hint("ТЕСТ МОД", "Удалить не удалось, протестируйте (см. журнал).", 5)
                 return
             end
             table.insert(t.removed, c2)
@@ -574,7 +574,7 @@ return function(M: any)
                 log(string.format("modtest: part off: slot %08X item %08X", c2[1], c2[2]))
             end
         end
-        hint("MOD TEST", if t.chunk == 1 then string.format("Part %d of %d is off. Click the auto button when the roof bar is gone.", first, #t.cand)
+        hint("ТЕСТ МОД", if t.chunk == 1 then string.format("Часть %d из %d отключена. Нажмите кнопку «Авто», когда перекладина на крыше исчезнет.", first, #t.cand)
             else string.format("Parts %d to %d of %d are off. Click the auto button when the roof bar is gone.", first, t.idx - 1, #t.cand), 6)
     end
 

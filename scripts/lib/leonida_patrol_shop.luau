@@ -16,18 +16,18 @@ return function(M: any)
     C.SHOP_SCAN_S = 1.5 -- one passing car is asked for its paint this often
     -- view: camera place relative to the car (forward, right, up, metres)
     C.SHOP_ROWS = {
-        { id = "full", name = "FULL POLICE LOOK", slots = {}, view = { 5.5, 5.0, 2.2 }, info = "Puts every police part on, in the original paint." },
-        { id = "bar", name = "ROOF LIGHT BAR", slots = { 0x3B15E7E2 }, view = { 5.5, 4.5, 2.8 }, info = "The blue lights on the roof." },
-        { id = "inside", name = "INSIDE LIGHTS", slots = { 0x216993EA }, view = { -6.5, 3.5, 1.7 }, info = "The blue lights behind the windows." },
-        { id = "livery", name = "POLICE LIVERY", slots = { 0x805D8F10, 0x8AC08784 }, view = { 1.5, 7.5, 1.5 }, info = "Lettering and stripes." },
-        { id = "push", name = "PUSH BAR", slots = { 0x7057084C }, view = { 6.5, 3.0, 1.3 }, info = "The steel bar at the front." },
-        { id = "cage", name = "PRISONER CAGE", slots = { 0xD628C6AD }, view = { -4.5, 5.5, 1.9 }, info = "The grid behind the seats." },
-        { id = "paint", name = "PAINT", slots = {}, view = { 3.5, 7.0, 1.7 }, info = "Drive around to find more colours." },
+        { id = "full", name = "ПОЛНЫЙ ПОЛИЦЕЙСКИЙ ВЗГЛЯД", slots = {}, view = { 5.5, 5.0, 2.2 }, info = "Ставит все полицейские детали в оригинальной покраске." },
+        { id = "bar", name = "МИГАЛКА НА КРЫШЕ", slots = { 0x3B15E7E2 }, view = { 5.5, 4.5, 2.8 }, info = "Синие мигалки на крыше." },
+        { id = "inside", name = "ВНУТРЕННЕЕ ОСВЕЩЕНИЕ", slots = { 0x216993EA }, view = { -6.5, 3.5, 1.7 }, info = "Синие мигалки за стёклами." },
+        { id = "livery", name = "ПОЛИЦЕЙСКАЯ ЛИВРЕЯ", slots = { 0x805D8F10, 0x8AC08784 }, view = { 1.5, 7.5, 1.5 }, info = "Надписи и полосы." },
+        { id = "push", name = "КЕНГУРЯТНИК", slots = { 0x7057084C }, view = { 6.5, 3.0, 1.3 }, info = "Стальной кенгурятник спереди." },
+        { id = "cage", name = "КЛЕТКА ДЛЯ ЗАДЕРЖАННЫХ", slots = { 0xD628C6AD }, view = { -4.5, 5.5, 1.9 }, info = "Решётка за сиденьями." },
+        { id = "paint", name = "PAINT", slots = {}, view = { 3.5, 7.0, 1.7 }, info = "Покрутитесь, чтобы найти больше цветов." },
     }
     -- what the Montagne patrol car carries: lets a part come back that was taken off before the shop knew it
     C.SHOP_PAINT_ORDER = {}
-    for i, name in { "WHITE", "SILVER", "GREY", "BEIGE", "BROWN", "DARK RED", "RED", "ORANGE", "YELLOW", "GREEN", "DARK GREEN",
-        "TEAL", "BLUE", "DARK BLUE", "PURPLE", "PINK" } do
+    for i, name in { "WHITE", "SILVER", "GREY", "BEIGE", "BROWN", "ТЁМНО-КРАСНЫЙ", "RED", "ORANGE", "YELLOW", "GREEN", "ТЁМНО-ЗЕЛЁНЫЙ",
+        "TEAL", "BLUE", "ТЁМНО-СИНИЙ", "PURPLE", "PINK" } do
         C.SHOP_PAINT_ORDER[name] = i
     end
     C.SHOP_SEED = {
@@ -214,17 +214,17 @@ return function(M: any)
         local h = if hi == r then ((g - b) / d) % 6 elseif hi == g then (b - r) / d + 2 else (r - g) / d + 4
         h *= 60
         if h < 14 or h >= 345 then
-            return if hi < 120 then "DARK RED" else "RED"
+            return if hi < 120 then "ТЁМНО-КРАСНЫЙ" else "RED"
         elseif h < 45 then
             return if hi < 150 then "BROWN" elseif d / hi < 0.4 then "BEIGE" else "ORANGE"
         elseif h < 70 then
             return if d / hi < 0.4 then "BEIGE" else "YELLOW"
         elseif h < 160 then
-            return if hi < 110 then "DARK GREEN" else "GREEN"
+            return if hi < 110 then "ТЁМНО-ЗЕЛЁНЫЙ" else "GREEN"
         elseif h < 195 then
             return "TEAL"
         elseif h < 255 then
-            return if hi < 110 then "DARK BLUE" else "BLUE"
+            return if hi < 110 then "ТЁМНО-СИНИЙ" else "BLUE"
         elseif h < 290 then
             return "PURPLE"
         end
@@ -358,14 +358,14 @@ return function(M: any)
                 end
             end
         else
-            job.note = "Police parts unknown: drive past a patrol car of this type once."
+            job.note = "Полицейские детали неизвестны: проедьте один раз мимо патрульной машины этого типа."
         end
         for slot, item in fix do
             wish(slot, item)
         end
         local list = V.installed_mods(car, "car on show")
         if list == nil then
-            job.note = "The equipment of this car cannot be changed."
+            job.note = "Оборудование этой машины нельзя изменить."
             return job
         end
         for _, slot in C.MODCMP_KEEP do
@@ -632,7 +632,7 @@ return function(M: any)
     function V.shop_start(s: any, car: string, model: string): boolean
         local has = read_car(car)
         if has == nil then
-            hint("PATROL CAR SHOP", "This car cannot be changed.", 4)
+            hint("МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", "Эту машину невозможно изменить.", 4)
             return false
         end
         local known = items_of(model, has)
@@ -738,10 +738,10 @@ return function(M: any)
             return
         end
         if V.pay < sum then
-            shop.msg, shop.msg_t = string.format("Not enough duty pay: $%d missing.", sum - V.pay), 4.0
+            shop.msg, shop.msg_t = string.format("Не хватает жалованья: $%d.", sum - V.pay), 4.0
             return
         end
-        if not V.charge(sum, "Patrol car shop") then
+        if not V.charge(sum, "Магазин патрульных машин") then
             return
         end
         local off: { string } = {}
@@ -819,7 +819,7 @@ return function(M: any)
         end
         if not valid(shop.car) or M.driver_of(shop.car) ~= nil then
             V.close_showroom(false)
-            hint("PATROL CAR SHOP", "The car was driven away.", 4)
+            hint("МАГАЗИН ПАТРУЛЬНЫХ АВТОМОБИЛЕЙ", "Машину увезли.", 4)
             return
         end
         check_slots(shop, dt)
@@ -841,7 +841,7 @@ return function(M: any)
             shop.msg = nil
             if row.id == "full" then
                 if is_full(shop) then
-                    shop.msg, shop.msg_t = "Everything is on already.", 3.0
+                    shop.msg, shop.msg_t = "Всё уже установлено.", 3.0
                 else
                     make_full(shop)
                 end
@@ -877,7 +877,7 @@ return function(M: any)
         end
         Draw.rect(0, 0, x + w + 20, H, { 12, 16, 24, 0.9 })
         Draw.shape("fade_right", x + w + 20, 0, 120, H, { 12, 16, 24, 0.9 })
-        V.draw_chip("PATROL CAR SHOP", x, 110, 14, C.HUD_CHIP_BLUE, false)
+        V.draw_chip("МАГАЗИН ПАТРУЛЬНЫХ МАШИН", x, 110, 14, C.HUD_CHIP_BLUE, false)
         text(shop.name, x, 168, 34, white)
         local y = 250
         for i, row in shop.rows do
@@ -901,9 +901,9 @@ return function(M: any)
         end
         text(shop.msg or shop.rows[shop.at].info, x, y + 26, 14, if shop.msg ~= nil then { 255, 190, 120, 1 } else C.HUD_SOFT, "left", true)
         text(string.format("TOTAL $%d", total(shop)), x, H - 220, 24, white)
-        text(string.format("YOU HAVE $%d", V.pay), x + w, H - 217, 18, { 139, 224, 166, 1 }, "right")
+        text(string.format("У ВАС $%d", V.pay), x + w, H - 217, 18, { 139, 224, 166, 1 }, "right")
         local px = x
-        for _, p in { { key = "shop_change", label = "Change" }, { key = "shop_pay", label = if total(shop) == 0 then "Take the car" else "Pay and take" }, { key = "shop_back", label = "Back" } } do
+        for _, p in { { key = "shop_change", label = "Изменить" }, { key = "shop_pay", label = if total(shop) == 0 then "Возьми машину" else "Оплатить и забрать" }, { key = "shop_back", label = "Назад" } } do
             px += V.draw_prompt(p, px, H - 160, 30) + 34
         end
     end

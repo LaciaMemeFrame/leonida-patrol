@@ -24,34 +24,34 @@ return function(M: any)
     C.FOOT_CONTACT_M = 4.5 -- walk this close and the person stops for you
 
     C.FOOT_STAGE_NEXT = {
-        locate = "Find the person marked in red and walk up",
-        stopped = "Talk to the person",
-        foot_chase = "Run after them and catch them on foot",
+        locate = "Найдите человека, отмеченного красным, и подойдите",
+        stopped = "Поговорите с человеком",
+        foot_chase = "Бегите за ним и задержите пешком",
     }
 
     C.FOOT_QUESTIONS = {
-        "What are you doing here?",
-        "Have you been drinking?",
-        "Did you take anything from a store?",
-        "Anything illegal on you?",
+        "Что вы здесь делаете?",
+        "Вы пили?",
+        "Брали что-нибудь из магазина?",
+        "При вас есть что-то запрещённое?",
     }
 
     -- tickets on foot; `applies` says whether it really happened, `proof` the
     -- check that shows it (a backed ticket earns more), as C.OFFENSES
     C.FOOT_OFFENSES = {
-        { text = "Public intoxication", fine = 250, proof = "breath_tested",
+        { text = "Появление в пьяном виде", fine = 250, proof = "breath_tested",
             applies = function(r: Record, _kind: any): boolean return r.bac >= C.LEGAL_BAC end },
-        { text = "Under the influence of drugs", fine = 300, proof = "drug_tested",
+        { text = "Под воздействием наркотиков", fine = 300, proof = "drug_tested",
             applies = function(r: Record, _kind: any): boolean return r.drugs == true end },
-        { text = "Disorderly conduct", fine = 300, proof = nil,
+        { text = "Мелкое хулиганство", fine = 300, proof = nil,
             applies = function(r: Record, _kind: any): boolean return r.crime == "disturbance" end },
-        { text = "Petty theft", fine = 400, proof = "frisked",
+        { text = "Мелкая кража", fine = 400, proof = "frisked",
             applies = function(r: Record, _kind: any): boolean return r.carry ~= nil and r.carry.theft == true end },
-        { text = "Drug paraphernalia", fine = 150, proof = "frisked",
+        { text = "Принадлежности для наркотиков", fine = 150, proof = "frisked",
             applies = function(r: Record, _kind: any): boolean
                 return r.carry ~= nil and not r.carry.arrest and not r.carry.theft
             end },
-        { text = "Loitering", fine = 75, proof = nil,
+        { text = "Праздношатание", fine = 75, proof = nil,
             applies = function(r: Record, _kind: any): boolean return r.crime == "suspicious" end },
     }
 
@@ -170,7 +170,7 @@ return function(M: any)
         if V.foot_flee_will ~= nil and V.mind_new ~= nil then
             V.mind_new(s, V.foot_flee_will(s.record)) -- otherwise stress decides (lib/leonida_patrol_mind.luau)
         end
-        hint(string.upper(kind.title), "Suspect marked in red. Walk up to them on foot.", 7)
+        hint(string.upper(kind.title), "Подозреваемый отмечен красным. Подойдите к нему пешком.", 7)
     end
 
     function V.find_foot_suspect(me: string, kind: any, place: any?): boolean
@@ -236,7 +236,7 @@ return function(M: any)
         s.timer = 99 -- make the TALK prompt on the next check
         s.mind = nil
         log("foot stop: contact, mood " .. tostring(s.mood))
-        hint("STOP", s.record.name .. " stops. Talk to them (" .. ctl("stop") .. " or TALK).", 5)
+        hint("STOP", s.record.name .. " останавливается. Поговорите с ними(" .. ctl("stop") .. " или РАЗГОВОР).", 5)
         if V.opener ~= nil then
             hint(string.upper(s.record.name), V.opener(s.record), 5)
         end
@@ -331,7 +331,7 @@ return function(M: any)
                 s.stage, s.timer, s.ai_timer = "foot_chase", 0, 0
                 s.record.evaded = true
                 log("foot chase: " .. s.record.name .. " runs")
-                hint("FOOT PURSUIT", s.record.name .. " is running! Chase them on foot.", 6)
+                hint("ПЕШЕЕ ПРЕСЛЕДОВАНИЕ", s.record.name .. " бежит! Преследуйте их пешком.", 6)
                 return
             end
             log("foot chase: flee task unavailable, the person stays")
@@ -340,16 +340,16 @@ return function(M: any)
             s.timer += dt
             V.foot_flee_tick(s, me, dt)
             if d <= C.FOOT_CATCH_M and vehicle_of(me) == nil then
-                hint("FOOT PURSUIT", "You caught " .. s.record.name .. ".", 4)
+                hint("ПЕШЕЕ ПРЕСЛЕДОВАНИЕ", "Ты поймал " .. s.record.name .. ".", 4)
                 V.foot_contact(s, me)
             elseif not s.flee_runs and s.flee_rate and s.flee_since >= C.FOOT_STYLE_S and s.flee_top < 0.8 and d <= 20 then
                 -- the person does not move at all although the order is given: the chase is over, they give up
                 log("foot flee: the person stands still, gives up")
-                hint("FOOT PURSUIT", s.record.name .. " gives up.", 4)
+                hint("ПЕШЕЕ ПРЕСЛЕДОВАНИЕ", s.record.name .. " сдаётся.", 4)
                 V.foot_contact(s, me)
             elseif d > C.FOOT_ESCAPE_M or (s.timer > C.FOOT_CHASE_S and d > C.FOOT_NEAR_KEEP_M) or s.timer > C.FOOT_CHASE_MAX_S then
                 log(string.format("foot flee: got away, %.0f m, %.0f s, best speed %.1f m/s", d, s.timer, s.flee_top or 0))
-                hint("DISPATCH", s.record.name .. " got away. Call closed.", 5)
+                hint("DISPATCH", s.record.name .. " скрылся. Вызов закрыт.", 5)
                 M.add_xp(-15, "the suspect got away")
                 M.clear_stop(true)
             end
@@ -359,7 +359,7 @@ return function(M: any)
             if d <= C.FOOT_CONTACT_M and vehicle_of(me) == nil then
                 V.foot_contact(s, me)
             elseif s.timer > 240 and d > C.FOOT_NEAR_KEEP_M then
-                hint("DISPATCH", "Too slow, the person is gone. Call closed.", 5)
+                hint("DISPATCH", "Слишком медленно, человек ушел. Звонок закрыт.", 5)
                 M.clear_stop(true)
             end
         end
@@ -377,30 +377,30 @@ return function(M: any)
     end
 
     function V.foot_answer(r: Record, q: number): string
-        local tell = if r.nervous then " (avoids eye contact)" else ""
+        local tell = if r.nervous then " (избегает смотреть в глаза)" else ""
         if q == 1 then
             if r.crime == "disturbance" and r.honest then
-                return "That guy started it, I'm just standing up for myself."
+                return "Это он начал, я просто за себя постоял."
             elseif r.crime == "suspicious" then
-                return pick({ "Just waiting for a friend.", "Looking for my car.", "Taking a walk." }) .. tell
+                return pick({ "Просто жду друга.", "Ищу свою машину.", "Taking a walk." }) .. tell
             end
-            return pick({ "Nothing, officer.", "Just walking.", "Minding my own business." }) .. tell
+            return pick({ "Ничего, офицер.", "Просто гуляю.", "Иду по своим делам." }) .. tell
         elseif q == 2 then
             if r.bac >= 0.05 then
-                local slur = " (slurred speech, smells of alcohol)"
-                return (if r.honest then "Few drinks at the bar, so what?" else "Not a drop.") .. slur
+                local slur = " (невнятная речь, запах алкоголя)"
+                return (if r.honest then "Пара пива в баре, и что?" else "Not a drop.") .. slur
             end
-            return "No, officer."
+            return "Нет, офицер."
         elseif q == 3 then
             if r.carry ~= nil and r.carry.theft then
-                return (if r.honest then "...I was going to pay for it." else "No! Check the cameras.") .. tell
+                return (if r.honest then "...Я собирался заплатить." else "Нет! Посмотрите камеры.") .. tell
             end
-            return "No, I didn't take anything."
+            return "Нет, я ничего не брал."
         end
         if r.carry ~= nil and r.honest then
-            return "...I've got " .. r.carry.text .. "."
+            return "...У меня есть " .. r.carry.text .. "."
         end
-        return "No, nothing." .. tell
+        return "Нет, ничего." .. tell
     end
 
     function V.foot_questions_menu(s: Stop)
@@ -485,26 +485,26 @@ return function(M: any)
         -- "stall": the first try is waved off
         if s.mood == "stall" and not s.mood_done then
             s.mood_done = true
-            hint(string.upper(s.record.name), "\"I don't have to talk to you.\" Ask again, firmly.", 5)
+            hint(string.upper(s.record.name), "\"Мне не нужно с тобой разговаривать.\" Спроси еще раз, твердо.", 5)
             return
         end
         local r = s.record
         local actions = {
-            { "Ask for ID", function()
+            { "Запросить документы", function()
                 r.checked = true
-                hint("ID CHECK", V.id_text(r), 12)
+                hint("ПРОВЕРКА ИДЕНТИФИКАЦИИ", V.id_text(r), 12)
                 V.show_license(r)
                 V.radio_id(r)
             end },
-            { "Ask questions", function()
+            { "Задать вопросы", function()
                 V.menu_next = function()
                     V.foot_questions_menu(s)
                 end
             end },
-            { "Breathalyzer test", function()
+            { "Алкотестер", function()
                 V.breath_test(r)
             end },
-            { "Drug test", function()
+            { "Тест на наркотики", function()
                 V.drug_test(r)
             end },
             { "Frisk", function()
@@ -515,7 +515,7 @@ return function(M: any)
                     V.foot_citation_menu(s)
                 end
             end },
-            { if s.cuffed then "Take into custody" else "Arrest", function()
+            { if s.cuffed then "Взять под стражу" else "Arrest", function()
                 if s.cuffed then
                     finish_with_arrest(s)
                 else
@@ -525,7 +525,7 @@ return function(M: any)
                     end
                 end
             end },
-            { if s.ticketed then "Done, let them go" else "Let them go", function()
+            { if s.ticketed then "Готово, отпустить" else "Отпустить", function()
                 finish_with_release(s)
             end },
         }
