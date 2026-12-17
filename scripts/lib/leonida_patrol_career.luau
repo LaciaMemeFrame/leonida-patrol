@@ -68,14 +68,14 @@ return function(M: any)
         vise.storage.set("reputation", V.rep)
         log(string.format("reputation %d -> %d (%s)", before, V.rep, why))
         if V.rep < C.REP_SUSPEND and before >= C.REP_SUSPEND then
-            hint("INTERNAL AFFAIRS", "Too many complaints against you. You are suspended. Your record starts over when you return.", 10)
+            hint("ВНУТРЕННИЕ ДЕЛА", "Слишком много жалоб. Вы отстранены. Ваша репутация начнётся заново после возвращения.", 10)
             V.rep = C.REP_WARN
             vise.storage.set("reputation", V.rep)
             V.want_suspend = true
         elseif V.rep < C.REP_WARN and before >= C.REP_WARN then
-            hint("INTERNAL AFFAIRS", "Complaints are piling up. Dispatch will keep you on minor calls until your record improves.", 9)
+            hint("ВНУТРЕННИЕ ДЕЛА", "Жалобы накапливаются. Диспетчер будет давать только мелкие вызовы, пока ваша репутация не улучшится.", 9)
         elseif V.rep >= C.REP_GOOD and before < C.REP_GOOD then
-            hint("COMMENDATION", "Your clean work was noticed. Dispatch trusts you with serious calls now.", 8)
+            hint("COMMENDATION", "Вашу хорошую работу заметили. Диспетчер теперь доверяет вам серьёзные вызовы.", 8)
         end
     end
 
@@ -106,32 +106,32 @@ return function(M: any)
             table.insert(list, { text = text, proven = proof == nil or r[proof] == true, how = how })
         end
         if r.warrant then
-            add("Outstanding warrant" .. (if r.warrant_for then " (" .. string.lower(r.warrant_for) .. ")" else ""),
-                "checked", "ID check")
+            add("Действующий ордер" .. (if r.warrant_for then " (" .. string.lower(r.warrant_for) .. ")" else ""),
+                "checked", "Проверка документов")
         end
         if r.stolen then
-            add("Vehicle theft", "plate_run", "plate check")
+            add("Угон автомобиля", "plate_run", "проверка номера")
         end
         if r.dui then
-            add("Driving under the influence", "breath_tested", "breath test")
+            add("Вождение в нетрезвом виде", "breath_tested", "алкотестер")
         end
         if r.drugs == true then
-            add("Under the influence of drugs", "drug_tested", "drug test")
+            add("Под воздействием наркотиков", "drug_tested", "тест на наркотики")
         end
         if r.evaded then
-            add("Fleeing a police officer", nil, nil) -- the officer saw it
+            add("Бегство от полиции", nil, nil) -- the officer saw it
         end
         if r.contraband ~= nil and r.contraband.arrest then
-            add("Possession: " .. string.lower(r.contraband.text), "searched", "vehicle search")
+            add("Possession: " .. string.lower(r.contraband.text), "searched", "обыск машины")
         end
         if r.carry ~= nil and r.carry.arrest then
             add("Possession: " .. string.lower(r.carry.text), "frisked", "frisk")
         end
         if r.crime_arrest == true and r.crime ~= nil then
-            add(if r.crime == "theft" then "Theft" else "Crime reported by a witness: " .. r.crime, nil, nil)
+            add(if r.crime == "theft" then "Theft" else "Преступление по словам свидетеля: " .. r.crime, nil, nil)
         end
         if r.crime == "drunk" and (r.bac or 0) >= 0.15 then
-            add("Public intoxication", "breath_tested", "breath test")
+            add("Появление в пьяном виде", "breath_tested", "алкотестер")
         end
         return list
     end
@@ -160,22 +160,22 @@ return function(M: any)
         if #filed == 0 then
             sh.cases_lost += 1
             sh.mistakes += 1
-            add_xp(-40, "case against " .. case.name .. " dismissed")
-            hint("COURT", string.format("Case against %s dismissed: no evidence. You never did a %s.",
+            add_xp(-40, "дело против " .. case.name .. " dismissed")
+            hint("COURT", string.format("Дело против %s закрыто: нет доказательств. Вы не проводили: %s.",
                 case.name, table.concat(missing, " or ")), 9)
-            V.change_rep(C.REP.case_dismissed, "case dismissed")
+            V.change_rep(C.REP.case_dismissed, "дело прекращено")
         elseif #dropped > 0 then
             sh.cases_ok += 1
-            hint("COURT", string.format("%s charged with %s. Dropped for lack of evidence: %s (no %s).",
+            hint("COURT", string.format("%s заряжен %s. Исключено из-за отсутствия доказательств: %s (нет %s).",
                 case.name, string.lower(table.concat(filed, ", ")), string.lower(table.concat(dropped, ", ")),
                 table.concat(missing, ", ")), 9)
-            V.change_rep(C.REP.case_part, "case partly proven")
+            V.change_rep(C.REP.case_part, "дело доказано частично")
         else
             sh.cases_ok += 1
-            add_xp(20, "solid case against " .. case.name)
-            hint("COURT", string.format("%s charged with %s. Every charge is backed by evidence.",
+            add_xp(20, "надёжное дело против " .. case.name)
+            hint("COURT", string.format("%s заряжен %s. Каждое обвинение подкреплено доказательствами.",
                 case.name, string.lower(table.concat(filed, ", "))), 8)
-            V.change_rep(C.REP.case_solid, "solid case")
+            V.change_rep(C.REP.case_solid, "надёжное дело")
         end
         log(string.format("court: %s filed %d, dropped %d", case.name, #filed, #dropped))
     end
@@ -194,7 +194,7 @@ return function(M: any)
             V.rep, if rep_d >= 0 then "+" else "", rep_d)
         log("shift report: " .. text)
         if V.want_report == nil or not V.want_report(sh) then
-            hint("SHIFT REPORT", text, 14)
+            hint("ОТЧЕТ ПО СМЕНЕ", text, 14)
         end
     end
 
@@ -213,10 +213,10 @@ return function(M: any)
             end
         elseif event == "arrest" then
             if a then
-                V.change_rep(C.REP.arrest_ok, "lawful arrest")
+                V.change_rep(C.REP.arrest_ok, "законное задержание")
             else
                 sh.mistakes += 1
-                V.change_rep(C.REP.arrest_bad, "wrongful arrest")
+                V.change_rep(C.REP.arrest_bad, "незаконное задержание")
             end
         elseif event == "booked" then
             sh.arrests += 1
@@ -230,26 +230,26 @@ return function(M: any)
                 V.change_rep(if b then C.REP.ticket_ok else C.REP.ticket_weak, "ticket")
             else
                 sh.mistakes += 1
-                V.change_rep(C.REP.ticket_bad, "contested ticket")
+                V.change_rep(C.REP.ticket_bad, "оспоренный штраф")
             end
         elseif event == "release" then
             sh.releases += 1
             if a == "bad" then
                 sh.mistakes += 1
-                V.change_rep(C.REP.release_bad, "let an arrestable suspect go")
+                V.change_rep(C.REP.release_bad, "отпустил задерживаемого")
             elseif a == "warn" then
                 sh.warnings += 1
-                V.change_rep(C.REP.release_warn, "verbal warning")
+                V.change_rep(C.REP.release_warn, "устное предупреждение")
             else
-                V.change_rep(C.REP.release_clean, "polite stop")
+                V.change_rep(C.REP.release_clean, "вежливая проверка")
             end
         elseif event == "pursuit" then
             sh.pursuits += 1
-            V.change_rep(C.REP.pursuit, "pursuit ended")
+            V.change_rep(C.REP.pursuit, "преследование окончено")
         elseif event == "force" then
             sh.force += 1
             sh.mistakes += 1
-            V.change_rep(if a == "review" then C.REP.force_review else C.REP.force_bad, "use of force")
+            V.change_rep(if a == "review" then C.REP.force_review else C.REP.force_bad, "применение силы")
         end
         save_shift()
     end

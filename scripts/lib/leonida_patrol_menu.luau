@@ -41,42 +41,42 @@ return function(M: any)
     end
 
     local function build_duty()
-        duty = bridge:add_menu("leonida_patrol", "Leonida Patrol", "Your shift: duty, calls, backup, radio.")
-        duty:add_action("duty", "Go on duty", "Alt+P, F3 or LB + D-pad Down (at a station, or anywhere with quick duty).", function()
+        duty = bridge:add_menu("leonida_patrol", "Leonida Patrol", "Ваша смена: дежурство, звонки, дублер, радиосвязь.")
+        duty:add_action("duty", "Заступить на смену", "Alt+P, F3 или LB + D-pad вниз (в участке или в любом месте при быстрой смене).", function()
             want("duty")
         end)
-        duty:add_action("callout_now", "Ask dispatch for a call", "The next call comes right away.", function()
+        duty:add_action("callout_now", "Запросить у диспетчера вызов", "Следующий вызов поступит сразу.", function()
             want("callout")
         end)
-        duty:add_action("accept", "Accept the waiting call", "Alt+Y, or D-pad Right while a call is waiting.", function()
+        duty:add_action("accept", "Примите ожидающий вызов", "Alt+Y или крестовина вправо во время ожидания вызова.", function()
             want("accept")
         end)
-        duty:add_action("traffic_stop", "Pull over the car ahead", "Alt+R, or D-pad Left.", function()
+        duty:add_action("traffic_stop", "Остановите машину впереди", "Alt+R или крестовина влево.", function()
             want("stop")
         end)
-        duty:add_action("end_callout", "End the call or stop", "Alt+X or LB + D-pad Left.", function()
+        duty:add_action("end_callout", "Завершить вызов или остановку", "Alt+X или LB+крестовина влево.", function()
             want("end")
         end)
-        duty:add_action("backup", "Request backup", "Alt+B. Choose police backup, an ambulance or a tow truck.", function()
+        duty:add_action("backup", "Запросить подкрепление", "Альт+Б. Выберите полицию, скорую помощь или эвакуатор.", function()
             V.want_backup = true
         end)
-        duty:add_action("transport", "Call prisoner transport", "Alt+T or RB + D-pad Right.", function()
+        duty:add_action("transport", "Вызов транспорта для заключенных", "Alt+T или RB+крестовина вправо.", function()
             want("transport")
         end)
-        duty:add_action("dismiss_partner", "Send my partner away", "To get a partner, talk to an officer on foot.", function()
+        duty:add_action("dismiss_partner", "Отправить напарника", "Чтобы получить напарника, поговорите с пешим офицером.", function()
             V.want_dismiss = true
         end)
-        duty:add_action("restock", "Open the locker room", "Armour, ammo, repairs and your patrol car. On duty, at a station.", function()
+        duty:add_action("restock", "Откройте раздевалку", "Броня, патроны, ремонт и ваша патрульная машина. На смене, в участке.", function()
             V.want_restock = true
         end)
     end
 
     local function build_radio()
         for _, t in {
-            { "r_code4", "Radio: scene is safe", "Code 4. Backup can clear.", "code4" },
-            { "r_status", "Radio: ask for my status", "Dispatch tells you what you are working on.", "status" },
-            { "r_inservice", "Radio: back in service", "10-8. You are free for the next call.", "inservice" },
-            { "r_copy", "Radio: understood", "10-4.", "copy" },
+            { "r_code4", "Рация: место безопасно", "Код 4. Подкрепление может уехать.", "code4" },
+            { "r_status", "Рация: запросить статус", "Диспетчер сообщит, какой вызов вы ведёте.", "status" },
+            { "r_inservice", "Рация: вернуться к службе", "10-8. Вы свободны для следующего вызова.", "inservice" },
+            { "r_copy", "Рация: принято", "10-4.", "copy" },
         } do
             local code = t[4]
             duty:add_action(t[1], t[2], t[3], function()
@@ -86,60 +86,60 @@ return function(M: any)
     end
 
     local function build_help()
-        duty:add_action("controls", "Show all controls", "Close this menu to read them.", function()
+        duty:add_action("controls", "Показать все элементы управления", "Закройте это меню, чтобы прочитать их.", function()
             V.controls_want = true
         end)
-        duty:add_action("intro", "Introduction: start or stop", "Five small tasks that show you the job.", function()
+        duty:add_action("intro", "Введение: начать или остановить", "Пять небольших задач, которые покажут вам работу.", function()
             V.intro_want = "toggle"
         end)
     end
 
     local function build_settings()
-        settings = bridge:add_menu("leonida_patrol_settings", "Leonida Patrol: Settings", "Calls, voice, HUD, uniform.")
+        settings = bridge:add_menu("leonida_patrol_settings", "Leonida Patrol: настройки", "Вызовы, голос, HUD, форма.")
         local function keep(key: string, flag: string): (boolean) -> ()
             return function(on: boolean)
                 V[flag] = on
                 vise.storage.set(key, on)
             end
         end
-        switch(settings, "quick_duty", "Quick duty from anywhere (F3)", "Start and end your shift anywhere with F3 or LB + D-pad Down without going to a station.", V.quick_duty ~= false, function(on: boolean)
+        switch(settings, "quick_duty", "Быстрая смена с любой точки (F3)", "Начинать и завершать смену в любом месте по F3 или LB + D-pad вниз, не приезжая в участок.", V.quick_duty ~= false, function(on: boolean)
             V.quick_duty = on
             vise.storage.set("quick_duty", on)
         end)
-        switch(settings, "callouts", "Calls from dispatch", "Random calls come in while you are on duty.", M.get("callouts"), function(on: boolean)
+        switch(settings, "callouts", "Вызовы от диспетчера", "Случайные вызовы поступают во время смены.", M.get("callouts"), function(on: boolean)
             want("set_callouts", on)
         end)
-        switch(settings, "voice", "Dispatch voice", "Dispatch speaks over the radio.", V.voice_enabled, function(on: boolean)
+        switch(settings, "voice", "Голос диспетчера", "Диспетчер говорит по рации (русская озвучка).", V.voice_enabled, function(on: boolean)
             V.voice_enabled = on
             vise.storage.set("dispatch_voice", on)
             if not on then
                 V.voice_queue = {}
             end
         end)
-        switch(settings, "r_chatter", "Radio traffic of other units", "Short texts from other units now and then.", V.radio_chatter,
+        switch(settings, "r_chatter", "Рация других экипажей", "Иногда короткие сообщения от других экипажей.", V.radio_chatter,
             keep("radio_chatter", "radio_chatter"))
-        switch(settings, "hud", "Patrol HUD", "Alt+H.", M.get("hud"), function(on: boolean)
+        switch(settings, "hud", "HUD патруля", "Alt+H.", M.get("hud"), function(on: boolean)
             want("set_hud", on)
         end)
-        switch(settings, "own_suspects", "Dispatch makes its own suspects", "A call's suspect car or person is created for the call. Off: a random car or person nearby, as before.", C.SUSPECT_OWN == true, function(on: boolean)
+        switch(settings, "own_suspects", "Диспетчер создаёт своих подозреваемых", "Машина или человек для вызова создаются под вызов. Выкл.: случайная машина или прохожий рядом, как раньше.", C.SUSPECT_OWN == true, function(on: boolean)
             C.SUSPECT_OWN = on
             vise.storage.set("own_suspects", on)
         end)
-        switch(settings, "icons", "Station icons", "Shield or star over each station.", M.get("icons"), function(on: boolean)
+        switch(settings, "icons", "Значки участков", "Щит или звезда над каждым участком.", M.get("icons"), function(on: boolean)
             want("set_icons", on)
         end)
-        switch(settings, "animals", "No animals on duty", "Blocks new animal spawns while on duty (VISE 0.5.0 spawn filter). Animals already around stay.", V.animal_filter == true,
+        switch(settings, "animals", "Без животных на смене", "Блокирует появление новых животных на смене (фильтр спавна VISE 0.5.0). Уже появившиеся остаются.", V.animal_filter == true,
             keep("animal_filter", "animal_filter"))
-        settings:add_action("screen", "Icon screen size: " .. M.screen_name(), "Change it if the station icons sit in the wrong place.", function()
+        settings:add_action("screen", "Размер экрана значков: " .. M.screen_name(), "Измените его, если значки станций расположены не на том месте.", function()
             V.screen_preset = V.screen_preset % #C.SCREEN_PRESETS + 1
             vise.storage.set("icon_screen_preset", V.screen_preset)
-            settings:set_label("screen", "Icon screen size: " .. M.screen_name())
+            settings:set_label("screen", "Размер экрана значков: " .. M.screen_name())
             V.want_screen_read = true
         end)
     end
 
     local function build_uniform()
-        switch(settings, "uniform", "Uniform on duty", "On duty you wear a police uniform and keep your own head. Off duty your own clothes.", V.uniform_enabled, function(on: boolean)
+        switch(settings, "uniform", "Форма на смене", "На смене вы носите полицейскую форму, сохраняя своё лицо. Вне смены — своя одежда.", V.uniform_enabled, function(on: boolean)
             V.uniform_enabled = on
             vise.storage.set("uniform_on_duty", on)
             if on and V.morph_enabled then
@@ -147,13 +147,13 @@ return function(M: any)
                 vise.storage.set("morph_on_duty", false)
             end
         end)
-        settings:add_action("save_look", "Uniform: use what I wear now", "You get exactly this look on duty, until the game restarts.", function()
+        settings:add_action("save_look", "Форма: взять то, что надето сейчас", "Именно такой вид вы получаете при дежурстве, пока игра не перезапустится.", function()
             V.save_look_want = true
         end)
-        settings:add_action("forget_look", "Uniform: back to the standard one", "Forgets the look you saved.", function()
+        settings:add_action("forget_look", "Форма: вернуть стандартную", "Забывает сохранённый образ формы.", function()
             V.forget_look_want = true
         end)
-        switch(settings, "morph", "Play as an officer (experimental)", "You take over a nearby officer on duty. Can crash the game; do not save while you are the officer.", V.morph_enabled, function(on: boolean)
+        switch(settings, "morph", "Играть за офицера (эксперимент)", "Вы берёте ближайшего офицера на смене. Может вылететь игра; не сохраняйтесь, пока вы офицер.", V.morph_enabled, function(on: boolean)
             V.morph_enabled = on
             vise.storage.set("morph_on_duty", on)
             if on and V.uniform_enabled then
@@ -161,44 +161,44 @@ return function(M: any)
                 vise.storage.set("uniform_on_duty", false)
             end
         end)
-        switch(settings, "dev", "Show test menus", "Adds two pages for testing the mod.", V.dev_menus, function(on: boolean)
+        switch(settings, "dev", "Показать тестовые меню", "Добавляет две страницы для тестов мода.", V.dev_menus, function(on: boolean)
             V.dev_menus = on
             vise.storage.set("dev_menus", on)
         end)
     end
 
     local function build_places()
-        places = bridge:add_menu("leonida_patrol_places", "Leonida Patrol: Places", "Your positions, car shop, stations, teleport.")
-        places:add_action("save_pos", "Save my position", "Writes down where you stand and which way you look.", function()
+        places = bridge:add_menu("leonida_patrol_places", "Leonida Patrol: места", "Ваши позиции, автомагазин, станции, телепорт.")
+        places:add_action("save_pos", "Сохранить мою позицию", "Запоминает, где вы стоите и куда смотрите.", function()
             V.place_want = "save"
         end)
-        places:add_action("drop_pos", "Delete the last saved position", "", function()
+        places:add_action("drop_pos", "Удалить последнюю сохраненную позицию", "", function()
             V.place_want = "drop"
         end)
-        places:add_action("shop_spot", "Put the patrol car shop here", "Cars appear where you stand, looking the way you look.", function()
+        places:add_action("shop_spot", "Разместите здесь магазин патрульных машин.", "Автомобили появляются там, где вы стоите, и выглядят так же, как и вы.", function()
             V.shop_set_want = true
         end)
-        places:add_action("add_police", "Add police station here", "Press twice to confirm.", function()
+        places:add_action("add_police", "Добавьте сюда полицейский участок", "Нажмите дважды для подтверждения.", function()
             want("station", "police")
         end)
-        places:add_action("add_sheriff", "Add sheriff's department here", "Press twice to confirm.", function()
+        places:add_action("add_sheriff", "Добавьте сюда отдел шерифа", "Нажмите дважды для подтверждения.", function()
             want("station", "sheriff")
         end)
-        places:add_action("remove_station", "Remove nearest station", "Within 60 m. Press twice to confirm.", function()
+        places:add_action("remove_station", "Удалить ближайшую станцию", "В пределах 60 м. Нажмите дважды для подтверждения.", function()
             want("remove_station")
         end)
         V.places_page = places -- the teleport module adds one entry per station
     end
 
     local function build_cheats()
-        local cheats = bridge:add_menu("leonida_patrol_cheats", "Leonida Patrol: XP and money", "Give or take XP and duty pay.")
+        local cheats = bridge:add_menu("leonida_patrol_cheats", "Leonida Patrol: XP и деньги", "Плюс-минус XP и жалованье.")
         for _, t in {
-            { "c_xp_p100", "Give 100 XP", "xp", 100 }, { "c_xp_p1000", "Give 1000 XP", "xp", 1000 },
-            { "c_xp_m100", "Take 100 XP", "xp", -100 }, { "c_xp_m1000", "Take 1000 XP", "xp", -1000 },
-            { "c_xp_reset", "Reset XP to 0", "xp", nil },
-            { "c_pay_p100", "Give $100", "pay", 100 }, { "c_pay_p1000", "Give $1000", "pay", 1000 },
-            { "c_pay_m100", "Take $100", "pay", -100 }, { "c_pay_m1000", "Take $1000", "pay", -1000 },
-            { "c_pay_reset", "Reset duty pay to $0", "pay", nil },
+            { "c_xp_p100", "Выдать 100 XP", "xp", 100 }, { "c_xp_p1000", "Выдать 1000 XP", "xp", 1000 },
+            { "c_xp_m100", "Забрать 100 XP", "xp", -100 }, { "c_xp_m1000", "Забрать 1000 XP", "xp", -1000 },
+            { "c_xp_reset", "Сбросить XP в 0", "xp", nil },
+            { "c_pay_p100", "Выдать $100", "pay", 100 }, { "c_pay_p1000", "Выдать $1000", "pay", 1000 },
+            { "c_pay_m100", "Забрать $100", "pay", -100 }, { "c_pay_m1000", "Забрать $1000", "pay", -1000 },
+            { "c_pay_reset", "Сбросить жалованье в $0", "pay", nil },
         } do
             local e = t
             cheats:add_action(e[1], e[2], "", function()
@@ -211,18 +211,18 @@ return function(M: any)
     -- Test pages (Settings -> "Show test menus")
     -- ---------------------------------------------------------------------
     local function build_tests()
-        tests = bridge:add_menu("leonida_patrol_test", "Leonida Patrol: Test calls", "Start a call right away (on duty).")
+        tests = bridge:add_menu("leonida_patrol_test", "Leonida Patrol: тестовые вызовы", "Сразу запросить вызов (на смене).")
         for _, t in {
-            { "t_flee", "Driver: runs at once", "Flees at the pull-over or when it sees your lights.", "traffic", "flee_early" },
-            { "t_late", "Driver: stops, then runs", "Drives off when you walk up.", "traffic", "flee_late" },
-            { "t_stall", "Driver: ignores you", "Keeps driving until the siren is on.", "traffic", "stall" },
-            { "t_comply", "Driver: cooperative", "Pulls over and waits.", "traffic", "comply" },
-            { "t_armed", "Driver: armed", "Pulls over, then attacks or runs.", "robbery", "comply", true },
-            { "t_shoplift", "On foot: cooperative", "Walk up and talk.", "shoplift", "comply" },
-            { "t_foot_flee", "On foot: runs away", "Bolts when you get within 11 m.", "shoplift", "flee_early" },
-            { "t_drunk", "On foot: refuses the first talk", "", "drunk", "stall" },
-            { "t_far", "Far away: stolen car", "300 m to 1.5 km away.", "stolen", "far" },
-            { "t_foot_far", "Far away: disturbance on foot", "At a bar, shop or gas station.", "disturbance", "far" },
+            { "t_flee", "Водитель: сразу сбегает", "Срывается при остановке или увидев мигалки.", "traffic", "flee_early" },
+            { "t_late", "Водитель: остановится, потом сбежит", "Уезжает, когда вы подходите.", "traffic", "flee_late" },
+            { "t_stall", "Водитель: игнорирует вас", "Едет дальше, пока не включена сирена.", "traffic", "stall" },
+            { "t_comply", "Водитель: подчиняется", "Останавливается и ждёт.", "traffic", "comply" },
+            { "t_armed", "Водитель: вооружён", "Останавливается, затем нападает или бежит.", "robbery", "comply", true },
+            { "t_shoplift", "Пеший: подчиняется", "Подойдите и поговорите.", "shoplift", "comply" },
+            { "t_foot_flee", "Пеший: убегает", "Срывается с места, когда вы ближе 11 м.", "shoplift", "flee_early" },
+            { "t_drunk", "Пеший: отказывается говорить", "", "drunk", "stall" },
+            { "t_far", "Далеко: угнанная машина", "В 300 м – 1,5 км.", "stolen", "far" },
+            { "t_foot_far", "Далеко: нарушение порядка", "В баре, магазине или на АЗС.", "disturbance", "far" },
         } do
             local e = t
             tests:add_action(e[1], e[2], e[3], function()
@@ -236,48 +236,48 @@ return function(M: any)
         for i = from, math.min(to, #C.CALLOUTS) do
             local k = C.CALLOUTS[i]
             local kind_id, title = k.id, k.title
-            tests:add_action("ta_" .. kind_id, "Call: " .. title, "", function()
+            tests:add_action("ta_" .. kind_id, "Вызов: " .. title, "", function()
                 V.test = { kind = kind_id, mood = nil, label = title }
             end)
         end
     end
 
     local function build_tools()
-        tools = bridge:add_menu("leonida_patrol_tools", "Leonida Patrol: Test tools", "Car parts and experiments. Can misbehave.")
+        tools = bridge:add_menu("leonida_patrol_tools", "Leonida Patrol: инструменты", "Автомобильные детали и эксперименты. Может вести себя плохо.")
         for i, part in C.POLICE_PARTS do
             local at = i
-            tools:add_action("ppart_" .. tostring(at), "Car part off / on: " .. part.name, "", function()
+            tools:add_action("ppart_" .. tostring(at), "Деталь автомобиля выкл./вкл.: " .. part.name, "", function()
                 V.part_want = at
             end)
         end
         for _, t in {
-            { "modcmp", "Car parts: compare with a normal car", "Stand next to a patrol car. Press again to stop.", "compare" },
-            { "modtest_next", "Car parts: take off one by one", "6 s each. Press again to stop.", "auto" },
-            { "modtest_restore", "Car parts: put all back", "", "restore" },
+            { "modcmp", "Детали машины: сравнить с обычной", "Встаньте рядом с патрульной машиной. Нажмите ещё раз для остановки.", "compare" },
+            { "modtest_next", "Детали машины: снимать по одной", "6 с на каждую. Нажмите ещё раз для остановки.", "auto" },
+            { "modtest_restore", "Детали машины: вернуть все", "", "restore" },
         } do
             local what = t[4]
             tools:add_action(t[1], t[2], t[3], function()
                 V.modtest_want = what
             end)
         end
-        tools:add_action("modscan", "Car parts: write list to the log", "", function()
+        tools:add_action("modscan", "Автозапчасти: записать список в журнал", "", function()
             V.modscan_want = true
         end)
     end
     local function build_experiments()
-        tools:add_action("native_ping", "Native plugin: ping", "Answer in the log.", function()
+        tools:add_action("native_ping", "Родной плагин: ping", "Ответ в журнале.", function()
             V.native_ping_want = true
         end)
-        tools:add_action("native_give_test", "Armed person attacks me (5 s)", "Nearest person within 25 m, real shots.", function()
+        tools:add_action("native_give_test", "Вооруженный человек нападает на меня (5 с)", "Ближайший человек в радиусе 25 м, настоящие выстрелы.", function()
             V.native_fight_want = true
         end)
-        tools:add_action("native_ped_fight", "Armed person attacks another (5 s)", "Both within 25 m, no officers.", function()
+        tools:add_action("native_ped_fight", "Вооруженный человек нападает на другого (5 с)", "Оба в пределах 25 м, офицеров нет.", function()
             V.native_fight_want = "ped"
         end)
-        tools:add_action("group_test", "Officer joins my group / leaves", "Nearest officer on foot within 25 m.", function()
+        tools:add_action("group_test", "Офицер присоединяется к моей группе/уходит", "Ближайший пеший офицер в радиусе 25 м.", function()
             V.group_want = true
         end)
-        tools:add_action("combat_test", "Partner attacks the suspect (5 s)", "Needs a partner and a call. Can crash the game.", function()
+        tools:add_action("combat_test", "Партнер нападает на подозреваемого (5 с)", "Нужен партнер и звонок. Может привести к сбою игры.", function()
             V.want_combat_test = true
         end)
     end
@@ -357,7 +357,7 @@ return function(M: any)
         end
         sync_t = 0.0
         if duty ~= nil then
-            duty:set_label("duty", if M.get("duty") then "Go off duty" else "Go on duty")
+            duty:set_label("duty", if M.get("duty") then "Сдать смену" else "Заступить на смену")
         end
         set_switch(settings, "hud", M.get("hud"))
         set_switch(settings, "uniform", V.uniform_enabled == true)

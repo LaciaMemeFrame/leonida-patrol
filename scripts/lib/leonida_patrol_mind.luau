@@ -21,12 +21,12 @@ return function(M: any)
     C.MIND_CALM_BONUS = 0.45 -- stress growth factor when the officer comes on foot, slowly
 
     C.MIND_SIGNS = {
-        default = { "glances at the nearest exit", "looks over their shoulder", "shifts their weight",
-            "takes a step back", "checks the officer, then the street" },
-        panicked = { "starts breathing fast", "looks around like a trapped animal", "wrings their hands" },
-        cocky = { "squares up and stares at you", "sizes up the distance to the corner" },
-        drunk = { "sways, then straightens up", "mutters and fumbles in a pocket" },
-        guilty = { "hand slides into a pocket", "turns their body away from you", "grips a bag tighter" },
+        default = { "поглядывает на ближайший выход", "оглядывается через плечо", "переминается с ноги на ногу",
+            "делает шаг назад", "смотрит на офицера, затем на улицу" },
+        panicked = { "начинает часто дышать", "оглядывается, как загнанный зверь", "заламывает руки" },
+        cocky = { "выпрямляется и пристально смотрит на вас", "прикидывает расстояние до угла" },
+        drunk = { "пошатывается, затем выпрямляется", "бормочет и шарит в кармане" },
+        guilty = { "рука тянется в карман", "отворачивается от вас", "крепче сжимает сумку" },
     }
 
     -- willing: the person's readiness to run, 0..0.65 (from V.foot_flee_will)

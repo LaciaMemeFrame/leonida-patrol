@@ -22,10 +22,10 @@ return function(M: any)
     C.HANDS_MS = 10000
 
     C.COMMANDS = {
-        { text = "Police! Show me your hands!", clip = "j_cmd_hands", label = "Show me your hands" },
-        { text = "Step out of the vehicle! Slowly! Keep your hands where I can see them!", clip = "j_cmd_out",
-            label = "Step out of the vehicle", car = true },
-        { text = "Don't move! Stay right where you are!", clip = "j_cmd_still", label = "Don't move" },
+        { text = "Полиция! Покажи руки!", clip = "j_cmd_hands", label = "Покажи руки!" },
+        { text = "Выйдите из машины! Медленно! Руки на виду!", clip = "j_cmd_out",
+            label = "Выйти из машины", car = true },
+        { text = "Не двигайся! Оставайся там, где ты есть!", clip = "j_cmd_still", label = "Не двигаться" },
     }
 
     -- the chance a person raises their hands when a gun is pointed at them, by personality
@@ -97,10 +97,10 @@ return function(M: any)
         end
         if rand() < chance then
             hands_up(th, me)
-            hint(string.upper(th.rec.name), "(raises their hands, wide-eyed)", 4)
+            hint(string.upper(th.rec.name), "(поднимает руки, испуганно)", 4)
             log("command: " .. th.rec.name .. " is scared (" .. persona .. ") and raises their hands")
         else
-            hint(string.upper(th.rec.name), "(stares you down, does not move)", 4)
+            hint(string.upper(th.rec.name), "(смотрит на тебя, не двигаясь)", 4)
             log("command: " .. th.rec.name .. " stays defiant (" .. persona .. ")")
         end
     end
@@ -138,13 +138,13 @@ return function(M: any)
         hint("OFFICER", cmd.text, 4)
         local ok = obey(th, me)
         if ok then
-            hint(string.upper(th.rec.name), if cmd.car then "(slowly opens the door)" else "(keeps their hands up)", 4)
+            hint(string.upper(th.rec.name), if cmd.car then "(медленно открывает дверь)" else "(держит руки поднятыми)", 4)
             if cmd.car and th.s ~= nil and not th.s.driver_out then
                 V.order_out(th.s)
                 th.hands_after_exit = true
             end
         else
-            hint(string.upper(th.rec.name), "(does not obey)", 4)
+            hint(string.upper(th.rec.name), "(не подчиняется)", 4)
         end
         log(string.format("command: '%s' -> %s %s", cmd.label, th.rec.name, if ok then "obeys" else "refuses"))
     end
@@ -196,7 +196,7 @@ return function(M: any)
             if th ~= nil and th.said then
                 run_command(me)
             else
-                hint("COMMAND", "Point your gun at the person first, then give the command.", 3)
+                hint("COMMAND", "Сначала наведите пистолет на человека, затем отдайте команду.", 3)
             end
         end
     end

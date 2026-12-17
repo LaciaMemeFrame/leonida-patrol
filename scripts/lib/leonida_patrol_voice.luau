@@ -219,6 +219,7 @@ return function(M: any)
         plate_stolen = 5.05,
         pursuit = 6.94,
     }
+
     -- area names with points (districts from vise-menu's world POI catalog plus the
     -- impound places); the nearest point names the area
     C.VOICE_PLACES = {
@@ -291,18 +292,18 @@ return function(M: any)
     end
 
     C.PLACE_NAMES = {
-        ambrosia = "Ambrosia", balsero = "Balsero", big_pine = "Big Pine", buckskin = "Buckskin Swamp",
-        capri = "Capri", civic = "Vice Civic Center", dalton = "Dalton Island", downtown = "Downtown",
-        draper = "Draper Island", gloriana = "Gloriana Key", grayson = "Grayson", hamlet = "Hamlet",
-        key_lento = "Key Lento", la_perle = "La Perle", millport = "Millport", mountainside = "Mountainside",
-        ocean_beach = "Ocean Beach", port_gellhorn = "Port Gellhorn", ranchers = "Ranchers", salton = "Salton",
-        vice_beach = "Vice Beach", airport = "Vice City Airport", waning_sands = "Waning Sands",
-        vice_city = "Vice City", vice_dale = "Vice-Dale", leonard = "Leonard County",
+        ambrosia = "Амброзия", balsero = "Бальсеро", big_pine = "Биг-Пайн", buckskin = "Басккин-Свэмп",
+        capri = "Капри", civic = "Вайс-Сивик-Центр", dalton = "Далтон-Айленд", downtown = "Даунтаун",
+        draper = "Дрейпер-Айленд", gloriana = "Глориана-Ки", grayson = "Грейсон", hamlet = "Хамлет",
+        key_lento = "Ки-Ленто", la_perle = "Ла-Перль", millport = "Миллпорт", mountainside = "Маунтинсайд",
+        ocean_beach = "Оушен-Бич", port_gellhorn = "Порт-Геллхорн", ranchers = "Ранчерс", salton = "Салтон",
+        vice_beach = "Вайс-Бич", airport = "Аэропорт Вайс-Сити", waning_sands = "Уэйнинг-Сэндс",
+        vice_city = "Вайс-Сити", vice_dale = "Вайс-Дейл", leonard = "Округ Леонард",
     }
 
     -- the area's name around the player, for text
     function V.voice_place_name(): string
-        return C.PLACE_NAMES[V.area_of(player_ped())] or "Leonida"
+        return C.PLACE_NAMES[V.area_of(player_ped())] or "Леонида"
     end
 
     -- the area id around the player ("none" when far from every named place)
@@ -349,13 +350,13 @@ return function(M: any)
         local reply, text
         if r.warrant then
             reply = V.voice_pick("id_wanted", 4)
-            text = "Subject has an active warrant (" .. string.lower(r.warrant_for or "on file") .. "). Use caution."
+            text = "На подозреваемого есть ордер (" .. string.lower(r.warrant_for or "в базе") .. "). Соблюдайте осторожность."
         elseif r.license ~= "Valid" then
             reply = V.voice_pick("id_license", 4)
-            text = "No warrants, but the license is " .. (if r.license == "None" then "not on file" else string.lower(r.license)) .. "."
+            text = "Ордеров нет, но права: " .. (if r.license == "None" then "не найдены в базе" else string.lower(r.license)) .. "."
         else
             reply = V.voice_pick("id_clear", 4)
-            text = "Subject is clear. No wants or warrants."
+            text = "Проверка чиста. Ордеров и розыска нет."
         end
         local ask = V.voice_pick("j_id", 4)
         local wait = 3.0
