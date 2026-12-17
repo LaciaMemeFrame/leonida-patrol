@@ -48,22 +48,22 @@ return function(M: any)
         if n == 1 then
             local st, d = M.station(me)
             if st == nil or d <= C.STATION_RADIUS_M then
-                return { head = "ЗАСТУПИТЬ НА СМЕНУ", text = "Вы в полицейском участке. Начните смену здесь.",
-                    prompt = { key = "duty", label = "Заступить на смену" } }
+                return { head = "GO ON DUTY", text = "You are at a police station. Start your shift here.",
+                    prompt = { key = "duty", label = "Go on duty" } }
             end
-            return { head = "ИДИТЕ В ПОЛИЦЕЙСКИЙ УЧАСТОК", dist = V.fmt_dist(d),
-                text = "Найдите станцию ​​на карте. Над зданием висит синий щит или золотая звезда." }
+            return { head = "GO TO A POLICE STATION", dist = V.fmt_dist(d),
+                text = "Look for the station on the map. A blue shield or a gold star hangs over the building." }
         elseif not M.on_duty() then
             return nil -- off duty in the middle of it: goes on with the next shift
         elseif n == 2 then
-            return { head = "ЭКИПИРОВКА", text = "Воспользуйтесь раздевалкой в участке: там броня, оружие и патрульная машина." }
+            return { head = "GEAR UP", text = "Use the locker room at the station. It has armour, weapons and your patrol car." }
         elseif n == 3 then
-            return { head = "САДЬТЕ В ПАТРУЛЬНУЮ МАШИНУ", text = "В раздевалке выберите «Магазин патрульных машин». Он покажет путь; первая машина стоит $300." }
+            return { head = "GET IN A PATROL CAR", text = "In the locker room, pick Patrol car shop. It shows you the way, the first car costs $300." }
         elseif n == 4 then
-            return { head = "ПРИНЯТЬ ВЫЗОВ", text = "Диспетчер вызывает вас примерно раз в минуту. Или остановите машину впереди.",
-                prompt = { key = "stop", label = "Остановить" } }
+            return { head = "TAKE A CALL", text = "Dispatch calls you every minute or so. Or pull over the car in front of you.",
+                prompt = { key = "stop", label = "Pull over" } }
         end
-        return { head = "ЗАКРЫТЬ ДЕЛО", text = "Подойдите и поговорите. Сначала проверьте удостоверение личности, затем выпишите штраф, арестуйте или отпустите." }
+        return { head = "CLOSE THE CASE", text = "Walk up and talk. Check the ID first, then write a ticket, make an arrest or let them go." }
     end
 
     function V.update_intro(me: string, dt: number)
@@ -100,7 +100,7 @@ return function(M: any)
         if last == 5 then
             set_step(0)
             V.intro_card = nil
-            hint("ПЕРВАЯ СМЕНА ЗАВЕРШЕНА", "Теперь вы знаете работу. Все кнопки перечислены в раздевалке в разделе «Управление».", 8)
+            hint("FIRST SHIFT DONE", "You know the job now. All buttons are listed in the locker room under Controls.", 8)
             return
         elseif last > 0 then
             set_step(last + 1)
@@ -128,7 +128,7 @@ return function(M: any)
         local H = 18 + 12 + 16 + 18 + 14 + (#lines - 1) * 24 + 13 + (if c.prompt ~= nil then 16 + 26 else 0) + 18
         local x, y = 33, 812 - H
         Draw.round_rect(x, y, W, H, 8, C.UI_CARD)
-        V.put("ПЕРВАЯ СМЕНА", x + 18, y + 18, 12, "condensed", C.UI_DIM)
+        V.put("FIRST SHIFT", x + 18, y + 18, 12, "condensed", C.UI_DIM)
         V.put(string.format("%d / 5", c.n), x + W - 18, y + 18, 12, "condensed", C.UI_DIM, "right")
         local ly = y + 18 + 12 + 16
         V.put(c.head, x + 18, ly, 18, "condensed")

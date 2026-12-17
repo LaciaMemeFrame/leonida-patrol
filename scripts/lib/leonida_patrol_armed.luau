@@ -25,18 +25,18 @@ return function(M: any)
     C.ARMED_GUN_WAIT_S = 4 -- how long the fight waits for the plugin's give
     C.ARMED_GIVE_UP = 0.55 -- gives up at this share of the starting health
 
-    C.STAGE_NEXT.armed_exit = "Водитель выходит"
-    C.STAGE_TEXT.armed_exit = "Водитель выходит"
-    C.STAGE_NEXT.armed_fight = "Подчинить подозреваемого"
-    C.STAGE_NEXT.armed_run = "Бегите за ними и задержите пешком"
-    C.STAGE_TEXT.armed_fight = "Подозреваемый нападает"
-    C.STAGE_TEXT.armed_run = "Подозреваемый убегает"
+    C.STAGE_NEXT.armed_exit = "The driver is getting out"
+    C.STAGE_TEXT.armed_exit = "The driver is getting out"
+    C.STAGE_NEXT.armed_fight = "Subdue the suspect"
+    C.STAGE_NEXT.armed_run = "Run after them and catch them on foot"
+    C.STAGE_TEXT.armed_fight = "Suspect attacks"
+    C.STAGE_TEXT.armed_run = "Suspect on the run"
 
     C.ARMED_SIGNS = {
-        "рука водителя опускается под сиденье",
-        "водитель тянется к чему-то в бардачке",
-        "водитель всё время смотрит на вас в зеркало",
-        "плечи водителя напрягаются",
+        "the driver's hand drops below the seat",
+        "the driver is reaching for something in the console",
+        "the driver keeps looking at you in the mirror",
+        "the driver's shoulders tense up",
     }
 
     local function text_has_gun(item: any): boolean
@@ -76,7 +76,7 @@ return function(M: any)
         s.armed = nil
         s.armed_done = true
         log("armed: " .. why)
-        hint("ОСТАНОВКА ТРАНСПОРТА", s.record.name .. " сдается. Наденьте на них наручники или обыщите машину.", 6)
+        hint("TRAFFIC STOP", s.record.name .. " gives up. Cuff them or search the car.", 6)
     end
 
     local function act(s: Stop, me: string)
@@ -103,7 +103,7 @@ return function(M: any)
                 s.stage, s.timer, s.ai_timer = "armed_fight", 0, 0
                 a.hp0 = math.max(health(s.driver), 1)
                 log(string.format("armed: %s attacks, health %d", s.record.name, a.hp0))
-                hint("ВООРУЖЕННЫЙ ПОДОЗРЕВАЕМЫЙ", s.record.name .. " вылезает и нападает на тебя!", 6)
+                hint("ARMED SUSPECT", s.record.name .. " gets out and attacks you!", 6)
                 -- the patrol partner (an armed officer) engages the attacker too
                 -- (his own pistol may have no ammo: the plugin gives one and arm() fills it, then the fight starts)
                 local pt = V.partner
@@ -119,7 +119,7 @@ return function(M: any)
             s.stage, s.timer, s.ai_timer = "armed_run", 0, 0
             s.record.evaded = true
             log("armed: " .. s.record.name .. " runs on foot")
-            hint("ВООРУЖЕННЫЙ ПОДОЗРЕВАЕМЫЙ", s.record.name .. " выбегает и бежит! Преследуйте их пешком.", 6)
+            hint("ARMED SUSPECT", s.record.name .. " bails out and runs! Chase them on foot.", 6)
         else
             s.armed_done = true
             log("armed: no combat and no flee task, the driver just stands there")
@@ -161,11 +161,11 @@ return function(M: any)
             else
                 V.foot_flee_tick(s, me, dt)
                 if dist_between(me, s.driver) <= C.ARMED_CATCH_M and vehicle_of(me) == nil then
-                    hint("ПЕШЕЕ ПРЕСЛЕДОВАНИЕ", "Ты поймал " .. s.record.name .. ".", 4)
+                    hint("FOOT PURSUIT", "You caught " .. s.record.name .. ".", 4)
                     give_up(s, "caught after the run")
                 elseif dist_between(me, s.driver) > C.ARMED_ESCAPE_M
                     or (s.timer > 80 and dist_between(me, s.driver) > C.FOOT_NEAR_KEEP_M) or s.timer > C.FOOT_CHASE_MAX_S then
-                    hint("DISPATCH", s.record.name .. " скрылся. Вызов закрыт.", 5)
+                    hint("DISPATCH", s.record.name .. " got away. Call closed.", 5)
                     M.add_xp(-15, "the suspect got away")
                     M.clear_stop(true)
                 end
@@ -200,7 +200,7 @@ return function(M: any)
             a.warned = true
             a.t = 0
             a.wait = 2.5
-            hint("ОСТАНОВКА ТРАНСПОРТА", "(" .. pick(C.ARMED_SIGNS) .. ")", 4)
+            hint("TRAFFIC STOP", "(" .. pick(C.ARMED_SIGNS) .. ")", 4)
         elseif a.warned and a.t >= a.wait then
             act(s, me)
         end

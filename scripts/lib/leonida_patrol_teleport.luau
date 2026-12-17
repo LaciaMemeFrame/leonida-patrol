@@ -30,17 +30,17 @@ return function(M: any)
         local last = list[#list]
         if want == "drop" then
             if last == nil then
-                hint("POSITION", "Сохранённых позиций нет.", 4)
+                hint("POSITION", "No position is saved.", 4)
                 return
             end
             table.remove(list, #list)
             vise.storage.set("saved_places", list)
             log("position: " .. tostring(last.n) .. " deleted")
-            hint("POSITION", string.format("Позиция %d удалена.", last.n), 4)
+            hint("POSITION", string.format("Position %d deleted.", last.n), 4)
             return
         end
         if #list >= C.PLACES_MAX then
-            hint("POSITION", "Список заполнен. Сначала удалите последнюю позицию.", 5)
+            hint("POSITION", "The list is full. Delete the last position first.", 5)
             return
         end
         local car = vehicle_of(me)
@@ -48,17 +48,17 @@ return function(M: any)
         local x, y, z = pos(ent)
         local ok, fx, fy = call("ENTITY::GET_ENTITY_FORWARD_VECTOR", "h->v3", ent)
         if x == nil or not ok or type(fx) ~= "number" or type(fy) ~= "number" then
-            hint("POSITION", "Ваша позиция не может быть прочитана. Попробуйте еще раз.", 4)
+            hint("POSITION", "Your position could not be read. Try again.", 4)
             return
         end
         local h = math.atan2(-fx, fy) -- radians, as the spawn natives want it
         local n = if last ~= nil then last.n + 1 else 1
-        local area = C.PLACE_NAMES[V.area_of(me)] or "Леонида"
+        local area = C.PLACE_NAMES[V.area_of(me)] or "Leonida"
         table.insert(list, { n = n, x = x, y = y, z = z, h = h, area = area, car = car ~= nil })
         vise.storage.set("saved_places", list)
         log(string.format("position: %d = { x = %.2f, y = %.2f, z = %.2f, h = %.3f } %s%s", n, x :: number, y :: number, z :: number, h,
             area, if car ~= nil then ", in a car" else ", on foot"))
-        hint("POSITION", string.format("Позиция %d сохранена: %.1f, %.1f, %.1f (%s)", n, x :: number, y :: number, z :: number, area), 8)
+        hint("POSITION", string.format("Position %d saved: %.1f, %.1f, %.1f (%s)", n, x :: number, y :: number, z :: number, area), 8)
     end
 
     V.tp_want = nil :: number?
@@ -95,7 +95,7 @@ return function(M: any)
             local i = V.tp_slots
             local text = label_for(i)
             V.tp_labels[i] = text
-            V.tp_page:add_action("tp_" .. tostring(i), text, "Прыгайте на эту станцию ​​на своей машине, если вы в ней сидите.", function()
+            V.tp_page:add_action("tp_" .. tostring(i), text, "Jumps to this station, with your car if you sit in one.", function()
                 V.tp_want = i -- done in the tick (menu_bridge swallows errors in callbacks)
                 log("teleport: menu click, slot " .. tostring(i))
             end)

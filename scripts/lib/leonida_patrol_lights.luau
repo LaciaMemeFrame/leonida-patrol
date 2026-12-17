@@ -296,7 +296,7 @@ return function(M: any)
     local function toggle_emergency(me: string, lights_key: boolean, siren_key: boolean, taps: number?)
         local veh = vehicle_of(me)
         if veh == nil then
-            hint("PATROL", "Сначала садитесь в полицейскую машину.", 3)
+            hint("PATROL", "Get in a police car first.", 3)
             return
         end
         local ok, on = call("VEHICLE::IS_VEHICLE_SIREN_ON", "h->b", veh)
@@ -368,7 +368,7 @@ return function(M: any)
         if lights_on then
             V.learn_car(veh) -- a car with a light bar is a police car
         end
-        local text = if not lights_on then "Свет выключен." elseif V.siren_sound then "Свет и сирена включены." else "Свет включен, сирена выключена."
+        local text = if not lights_on then "Lights off." elseif V.siren_sound then "Lights and siren on." else "Lights on, siren off."
         hint("PATROL", text, 2)
     end
     M.toggle_emergency = toggle_emergency
@@ -409,7 +409,7 @@ return function(M: any)
     function V.press_stage(me: string, mode: string?)
         local veh = vehicle_of(me)
         if veh == nil then
-            hint("PATROL", "Сначала садитесь в полицейскую машину.", 3)
+            hint("PATROL", "Get in a police car first.", 3)
             return
         end
         if V.em_veh ~= veh then
@@ -429,7 +429,7 @@ return function(M: any)
         V.em_target = V.em_stage
         V.em_last_press = V.em_t
         V.em_flips = 0
-        local text = if V.em_stage == 0 then "Свет выключен." elseif V.em_stage == 1 then "Свет включен, сирена выключена." else "Свет и сирена включены."
+        local text = if V.em_stage == 0 then "Lights off." elseif V.em_stage == 1 then "Lights on, siren off." else "Lights and siren on."
         hint("PATROL", text, 2)
         log("emergency: stage " .. V.em_stage)
     end
